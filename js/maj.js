@@ -1,7 +1,8 @@
 /* Installation et mises à jour façon App Store */
 {
-const VER = { v: '1.0.0', d: '6 décembre 2026' };
+const VER = { v: '1.1.0', d: '6 décembre 2026' };
 const LOG = [
+{ v: '1.1.0', d: '6 décembre 2026', n: ['Nouveau module « Valise CMC 356 » : 13 missions de protection (87BB, 50BF, 87T, 64REF, 87L, 21, 67N, 85, 79/25), chacune avec le bon module Test Universe, le calcul du point d’essai, un essai virtuel et sa fiche terrain.', 'Nouveau module « Essais 61850 » : 13 missions IEDScout, StationScout et CMC (GOOSE, rapports, commandes SBO, mode test, redondance, passerelle 104).', 'Mon SCD : chargez votre fichier SCD, l’application en tire la liste des IED, GOOSE, abonnements et rapports, et une matrice d’essais à cocher et exporter. Le fichier reste sur votre appareil.', 'Jeu « Chasse aux anomalies » : trouvez le champ fautif dans une trame GOOSE. XP, étoiles et grades dans votre carnet de mise en service.'] },
 { v: '1.0.0', d: '6 décembre 2026', n: ['Première version installable : le poste, la protection de barres 87BB, le transformateur 87T, les lignes 21 · 87L · 25, IEC 61850, les interverrouillages et les essais SAT.', 'Fonctionne hors ligne une fois installée.', 'Les nouvelles versions sont proposées automatiquement, avec la liste des nouveautés.'] },
 ];
 const URL_APP = 'https://axiomatics-control.github.io/poste-htb-numerique/';

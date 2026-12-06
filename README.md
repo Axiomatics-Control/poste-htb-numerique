@@ -44,6 +44,10 @@ Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` 
 | IEC 61850 et réseau | Modèle de données, trames GOOSE, redondance PRP/RSTP, fichiers SCL |
 | Interverrouillages et SCCN | Commandes SBO façon zenon, équations CILO, défis d'exploitation |
 | Essais SAT | Points d'essai 87BB et 87L, cahier de recette |
+| Valise CMC 356 | 13 missions de protection avec Test Universe : module, calcul du point d'essai, essai virtuel, fiche terrain |
+| Essais 61850 | 13 missions IEDScout / StationScout / CMC, lecteur de SCD local et matrice d'essais exportable, chasse aux anomalies GOOSE |
+
+Le lecteur de SCD lit le fichier dans le navigateur de l'appareil : rien n'est envoyé ni publié.
 
 Schémas, réglages et valeurs : exemples d'école. Pour un vrai poste, seuls le plan de protection,
 le plan de réglages et les manuels constructeur font foi.
