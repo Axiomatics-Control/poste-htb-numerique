@@ -1,0 +1,19 @@
+{
+  "name": "Poste HTB numérique",
+  "short_name": "Poste HTB",
+  "description": "Formation pédagogique aux postes HTB numériques : protections 87BB, 87T, 87L, 21, IEC 61850, SCADA zenon, interverrouillages et essais SAT.",
+  "lang": "fr",
+  "id": "/poste-htb-numerique/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e2027",
+  "theme_color": "#0e2027",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

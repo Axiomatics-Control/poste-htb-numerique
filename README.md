@@ -1,0 +1,51 @@
+# Poste HTB numérique
+
+Logiciel de formation pédagogique aux postes HTB numériques, inspiré d'un poste GIS 225/90/33 kV
+(2 transformateurs de 200 MVA, double jeu de barres avec couplage, 9 travées, protections MiCOM,
+SCCN zenon, IEC 61850, réseau PRP/RSTP).
+Chaque module : un simulateur, un cours pas à pas (le terrain, le principe, le calcul, ce qu'on vérifie en SAT) et un quiz.
+
+**Application :** https://axiomatics-control.github.io/poste-htb-numerique/
+
+## Installer
+
+- **iPhone, iPad** : ouvrir l'adresse dans Safari → bouton Partager → « Sur l'écran d'accueil ».
+- **PC Windows, Mac** : ouvrir l'adresse dans Edge ou Chrome → icône « Installer » dans la barre d'adresse.
+- **Android** : Chrome → menu → « Installer l'application ».
+
+Une fois installée, l'application fonctionne hors ligne. Elle cohabite avec les autres applications
+d'Axiomatics-Control (Atelier conception BT, Le PID démystifié, La gestion de projet démystifiée) :
+adresse, cache hors ligne (`phtb-…`) et données enregistrées (`htb.…`, `phtb-…`) lui sont propres.
+
+## Mises à jour (façon App Store)
+
+À chaque ouverture, l'application compare sa version à `version.json`. Si une version plus récente
+est publiée, un bandeau « Mise à jour disponible » affiche les nouveautés et un bouton « Mettre à jour ».
+Après la mise à jour, un écran « Quoi de neuf » s'affiche une fois. La progression est conservée.
+Page « Mises à jour » : bouton de version en haut à droite.
+
+### Publier une nouvelle version
+
+```
+python outils/publier.py 1.1.0 "Nouveau module : matrice de déclenchement."
+git commit -am "Version 1.1.0" && git push
+```
+
+Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` (cache) et `version.json`.
+
+## Contenu
+
+| Module | Simulateur |
+|---|---|
+| Le poste | Unifilaire cliquable, zones de protection, codes ANSI et nœuds logiques IEC 61850 |
+| Jeu de barres 87BB | P740 : zones, check zone, saturation TC, image des sectionneurs, zone morte du couplage |
+| Transformateur 87T | Adaptation des TC, retenue H2/H5, régleur, 64REF, triangle de Duval (DGA) |
+| Lignes 21 · 87L · 25 | Plan R-X et téléaction POTT, 87L et asymétrie du canal, synchronoscope |
+| IEC 61850 et réseau | Modèle de données, trames GOOSE, redondance PRP/RSTP, fichiers SCL |
+| Interverrouillages et SCCN | Commandes SBO façon zenon, équations CILO, défis d'exploitation |
+| Essais SAT | Points d'essai 87BB et 87L, cahier de recette |
+
+Schémas, réglages et valeurs : exemples d'école. Pour un vrai poste, seuls le plan de protection,
+le plan de réglages et les manuels constructeur font foi.
+
+Police Barlow sous licence SIL OFL (`fonts/OFL.txt`).

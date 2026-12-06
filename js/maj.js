@@ -1,0 +1,129 @@
+/* Installation et mises à jour façon App Store */
+{
+const VER = { v: '1.0.0', d: '6 décembre 2026' };
+const LOG = [
+{ v: '1.0.0', d: '6 décembre 2026', n: ['Première version installable : le poste, la protection de barres 87BB, le transformateur 87T, les lignes 21 · 87L · 25, IEC 61850, les interverrouillages et les essais SAT.', 'Fonctionne hors ligne une fois installée.', 'Les nouvelles versions sont proposées automatiquement, avec la liste des nouveautés.'] },
+];
+const URL_APP = 'https://axiomatics-control.github.io/poste-htb-numerique/';
+const $ = (s, r = document) => r.querySelector(s);
+const HOSTED = (location.protocol === 'https:' && /\.github\.io$/.test(location.hostname)) || ['localhost', '127.0.0.1'].includes(location.hostname);
+const S = { reg: null, remote: null, state: HOSTED ? 'checking' : 'preview', last: null, applying: false };
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; };
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const txt = (el, v) => { if (el) el.textContent = v; };
+const UA = navigator.userAgent;
+const BR = /Claude\//.test(UA) ? 'claude' : /Edg\//.test(UA) ? 'edge' : /Firefox\//.test(UA) ? 'firefox' : (/iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : /Android/.test(UA) ? 'android' : /Chrome\//.test(UA) ? 'chrome' : /Safari\//.test(UA) ? 'safari' : 'autre';
+const WIN = /Windows/.test(UA);
+const HELP = {
+  claude: "Vous êtes dans le navigateur intégré de l'app Claude : il ne peut pas installer d'applications. Ouvrez l'adresse dans Edge ou Chrome, puis revenez sur cette page.",
+  edge: "Dans Edge : menu ··· en haut à droite → Applications → « Installer ce site en tant qu'application ». Ou l'icône d'installation à droite de la barre d'adresse.",
+  chrome: "Dans Chrome : icône d'installation (un écran avec une flèche) à droite de la barre d'adresse. Sinon, menu ⋮ → « Caster, enregistrer et partager » → « Installer la page en tant qu'application ».",
+  firefox: "Firefox ne sait pas installer ce type d'application sur ordinateur. Ouvrez l'adresse dans Edge ou Chrome.",
+  ios: "Dans Safari : bouton Partager (le carré avec une flèche) → « Sur l'écran d'accueil » → Ajouter.",
+  android: "Dans Chrome : menu ⋮ → « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+  safari: "Dans Safari sur Mac : menu Fichier → « Ajouter au Dock ».",
+  autre: "Ouvrez l'adresse dans Edge ou Chrome sur ordinateur, ou dans Safari sur iPhone et iPad."
+};
+const DONE = "Elle s'ouvre dans sa propre fenêtre : menu Démarrer sur PC, Launchpad sur Mac, écran d'accueil sur téléphone et tablette.";
+
+function paint() {
+  const chip = $('#chip'); if (chip) { chip.textContent = 'v' + VER.v + (S.state === 'available' ? ' · mise à jour' : ''); chip.classList.toggle('up', S.state === 'available'); }
+  const ic = $('#ichip'); if (ic) ic.hidden = !HOSTED || installed();
+  const st = $('#vst'); if (!st) return;
+  const h = S.last ? S.last.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const M = { preview: "Aperçu : les mises à jour fonctionnent dans l'application installée depuis son adresse.", checking: 'Recherche de mise à jour…', uptodate: `Votre application est à jour (vérifié à ${h}).`, available: `Version ${S.remote ? S.remote.version : ''} disponible.`, offline: "Pas de connexion : vérification impossible pour l'instant. L'application fonctionne hors ligne." };
+  st.textContent = M[S.state] || ''; st.style.color = S.state === 'available' ? 'var(--bad)' : S.state === 'uptodate' ? 'var(--ok)' : '';
+  const g = $('#vgo'); if (g) g.hidden = S.state !== 'available';
+  const ins = $('#vins'); if (ins) ins.hidden = !HOSTED || installed();
+  txt($('#vinst'), installed() ? "L'application est installée sur cet appareil." : HOSTED ? "Elle n'est pas encore installée sur cet appareil." : 'Adresse de l\'application : ' + URL_APP);
+}
+async function check() {
+  if (!HOSTED) { paint(); return; }
+  S.state = 'checking'; paint();
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
+    const j = await r.json(); S.remote = j; S.last = new Date();
+    if (newer(j.version, VER.v)) { S.state = 'available'; if (S.reg) S.reg.update().catch(() => {}); banner(j); } else S.state = 'uptodate';
+  } catch (e) { S.state = 'offline'; }
+  paint();
+}
+function banner(j, force) {
+  let skip = null; try { skip = sessionStorage.getItem('phtb-later'); } catch (e) { /* */ }
+  if (skip === j.version && !force) return;
+  txt($('#updS'), 'Version ' + j.version + (j.date ? ' · ' + j.date : ''));
+  const ul = $('#updN'); ul.innerHTML = ''; (j.notes || []).slice(0, 4).forEach(x => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+  $('#upd').hidden = false;
+}
+function hardReload() { Promise.all([caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('phtb-')).map(x => caches.delete(x)))), S.reg ? S.reg.unregister() : 0]).catch(() => {}).then(() => location.reload()); }
+async function apply() {
+  const b = $('#updG'); b.disabled = true; b.textContent = 'Installation…'; S.applying = true;
+  const vg = $('#vgo'); if (vg) { vg.disabled = true; vg.textContent = 'Installation…'; }
+  const go = w => w.postMessage('skip');
+  if (!S.reg) return hardReload();
+  if (S.reg.waiting) return go(S.reg.waiting);
+  try { await S.reg.update(); } catch (e) { /* */ }
+  if (S.reg.waiting) return go(S.reg.waiting);
+  const w = S.reg.installing;
+  if (w) { w.addEventListener('statechange', () => { if (w.state === 'installed') go(w); }); setTimeout(hardReload, 20000); } else hardReload();
+}
+async function doInstall() {
+  if (location.hash !== '#mises-a-jour') { location.hash = 'mises-a-jour'; await new Promise(r => setTimeout(r, 120)); }
+  const h = $('#vhelp'); if (!h) return;
+  const show = (t, html) => { h.hidden = false; h.innerHTML = '<b>' + t + '</b> ' + html; h.scrollIntoView({ block: 'nearest' }); };
+  const extra = () => '<span style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + (WIN ? '<a class="btn" href="microsoft-edge:' + URL_APP + '#mises-a-jour">Ouvrir dans Edge</a>' : '') + '<button type="button" class="btn ghost" id="vcopy">Copier l\'adresse</button><span class="note" id="vcm"></span></span>';
+  const bind = () => { const cp = $('#vcopy'); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(URL_APP).then(() => txt($('#vcm'), 'Adresse copiée : collez-la dans Edge ou Chrome.'), () => txt($('#vcm'), URL_APP)); } catch (e) { txt($('#vcm'), URL_APP); } }; };
+  if (installed()) { show('Déjà installée.', "Vous utilisez déjà l'application installée."); return; }
+  if (BR === 'claude' || BR === 'firefox') { show("Ce navigateur ne peut pas installer d'application.", HELP[BR] + extra()); bind(); return; }
+  if (BR === 'ios' || BR === 'safari') { show('Comment installer :', HELP[BR]); return; }
+  let ev = window.__bip;
+  if (!ev) { show("Préparation de l'installation…", 'Une seconde.'); ev = await new Promise(res => { const t = setTimeout(() => res(window.__bip), 2500); addEventListener('bip-ready', () => { clearTimeout(t); res(window.__bip); }, { once: true }); }); }
+  if (ev) {
+    window.__bip = null; show("Fenêtre d'installation ouverte.", 'Confirmez avec « Installer ». Si rien ne s\'affiche : ' + HELP[BR]);
+    try { const r = await ev.prompt(); const c = (r && r.outcome) ? r : await ev.userChoice; if (c && c.outcome === 'accepted') show('Installation lancée.', DONE); else show('Installation annulée.', 'Vous pouvez recommencer à tout moment. ' + HELP[BR]); } catch (e) { show('Comment installer depuis ce navigateur :', HELP[BR]); }
+    paint(); return;
+  }
+  show('Comment installer depuis ce navigateur :', HELP[BR] + (BR === 'autre' ? extra() : '')); bind();
+}
+const M = {
+  id: 'mises-a-jour', tab: 'Mises à jour', hidden: true, noLearn: true,
+  render(el) {
+    el.innerHTML = `<header class="mhead"><h1>Mises à jour et installation</h1></header>
+    <div class="simgrid"><div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" alt="" width="64" height="64" style="border-radius:14px;flex:none"><div><b style="font-size:20px;display:block;line-height:1.2">Poste HTB numérique</b><span class="note">Version ${VER.v} · ${VER.d}</span></div></div>
+      <p id="vst" style="margin:16px 0 12px;font-weight:600"></p>
+      <p style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ghost" id="vchk">Rechercher une mise à jour</button><button type="button" class="btn" id="vgo" hidden>Mettre à jour</button></p>
+      <p class="note" style="margin:0">L'application vérifie seule à chaque ouverture. Quand une nouvelle version est publiée, un bandeau propose de l'installer avec la liste des nouveautés. Votre progression (cours vus, quiz, cahier de recette) est conservée.</p></div>
+    <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Installer l'application</h3><p id="vinst" class="note" style="margin:0 0 10px"></p>
+      <ul style="padding-left:18px;margin:0 0 12px"><li><b>iPhone, iPad</b> : Safari → Partager → « Sur l'écran d'accueil ».</li><li><b>PC, Mac</b> : Edge ou Chrome → icône « Installer » dans la barre d'adresse.</li><li><b>Android</b> : Chrome → menu → « Installer l'application ».</li></ul>
+      <button type="button" class="btn" id="vins" hidden>Installer sur cet appareil</button><p class="verdict" id="vhelp" hidden style="margin-top:12px;font-weight:500"></p>
+      <p class="note">Adresse : <a href="${URL_APP}">${URL_APP}</a></p></div></div>
+    <section class="card" style="margin-top:16px"><h2 style="font-size:24px;margin-bottom:8px">Historique des versions</h2>
+      ${LOG.map(x => `<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--line)"><span class="tag" style="font-size:15px;align-self:start">${x.v}</span><div><b>${x.d}</b><ul style="margin:4px 0 0;padding-left:18px">${x.n.map(t => `<li>${t}</li>`).join('')}</ul></div></div>`).join('')}</section>`;
+    $('#vchk').onclick = () => { check().then(() => { if (S.state === 'available' && S.remote) banner(S.remote, true); }); };
+    $('#vgo').onclick = apply; $('#vins').onclick = doInstall;
+    paint();
+  }
+};
+window.APP.reg(M);
+function init() {
+  $('#updG').onclick = apply;
+  $('#updL').onclick = () => { $('#upd').hidden = true; try { sessionStorage.setItem('phtb-later', S.remote ? S.remote.version : ''); } catch (e) { /* */ } };
+  $('#wnOk').onclick = () => { $('#wn').hidden = true; };
+  $('#ichip').onclick = doInstall;
+  addEventListener('bip-ready', paint);
+  addEventListener('appinstalled', () => { window.__bip = null; paint(); const h = $('#vhelp'); if (h) { h.hidden = false; h.innerHTML = '<b>Application installée.</b> ' + DONE; } });
+  if (HOSTED && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { S.reg = r; }).catch(() => {}).then(check);
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (S.applying) { S.applying = false; location.reload(); } });
+  } else check();
+  let lastChk = Date.now();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastChk > 5 * 60e3) { lastChk = Date.now(); check(); } });
+  setInterval(() => { lastChk = Date.now(); check(); }, 30 * 60e3);
+  try {
+    const seen = localStorage.getItem('phtb-version');
+    if (seen && newer(VER.v, seen)) { const cur = LOG[0]; txt($('#wnV'), 'Version ' + cur.v + ' · ' + cur.d); $('#wnN').innerHTML = cur.n.map(x => `<li>${x}</li>`).join(''); $('#wn').hidden = false; }
+    localStorage.setItem('phtb-version', VER.v);
+  } catch (e) { /* stockage indisponible */ }
+  paint();
+}
+document.addEventListener('DOMContentLoaded', init);
+}

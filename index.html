@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poste HTB numérique</title>
+<meta name="description" content="Formation pédagogique aux postes HTB numériques : protections 87BB, 87T, 87L, 21, IEC 61850, SCADA zenon, interverrouillages et essais SAT.">
+<meta name="theme-color" content="#0e2027">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poste HTB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event("bip-ready"))});</script>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Barlow;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-600.woff2) format("woff2")}
+/* VOICE  travail et apprentissage : un pupitre de conduite de poste, calme et exact
+   IDEA   le synoptique SCADA du poste : panneaux sombres, conducteurs colorés par tension, jaune alarme
+   PICTURE chaque module s'ouvre sur son simulateur vivant (synoptique + caractéristique)
+   COLOUR fond blanc (nuit #0b1316), tableau synoptique #0e2027, 225 kV corail, 90 kV bleu, 33 kV vert, alarme jaune
+   TYPE   Barlow 600/700 + Barlow, Barlow Semi Condensed pour les étiquettes de schéma
+   LAYOUT bandeau sombre + onglets modules ; module : titre, simulateur, puis cours pas à pas et quiz côte à côte */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1316);--ink:light-dark(#11181b,#e6edef);--mut:light-dark(#55626a,#98a8ae);--line:light-dark(#dbe2e4,#23353b);--soft:light-dark(#f1f4f4,#111d21);--board:#0e2027;--bink:#dbe6e9;--bmut:#86a0a7;--dead:#506870;--hv:#ff6b57;--mv:#5ab0ff;--lv:#35d08f;--alarm:#ffd23f;--vio:#c792ff;--hvt:light-dark(#c2311f,#ff7f6d);--mvt:light-dark(#1b63c2,#74bcff);--ok:light-dark(#0f7f53,#46dd9c);--bad:light-dark(#c2311f,#ff7f6d);--warn:light-dark(#8a5d00,#ffd23f);--btn:light-dark(#0e2027,#dbe6e9);--btnk:light-dark(#ffffff,#0e2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--board);color:var(--bink);position:sticky;top:0;z-index:20;box-shadow:0 1px 0 #ffffff14}
+.top .in{display:flex;align-items:center;gap:10px 16px;padding:max(10px,env(safe-area-inset-top)) max(3vw,16px,env(safe-area-inset-right)) 0 max(3vw,16px,env(safe-area-inset-left));flex-wrap:wrap}
+.acts{display:flex;gap:8px;align-items:center}
+.ver{color:var(--bink);font-size:14px;font-weight:600;text-decoration:none;border:1.5px solid #ffffff8c;border-radius:20px;padding:5px 12px;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
+.ver.up{background:var(--hv);border-color:var(--hv);color:#0e2027}
+button.ver{background:var(--bink);color:#0e2027;border-color:var(--bink);cursor:pointer;font:inherit;font-size:14px;font-weight:700}
+.ver[hidden]{display:none}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 24px));background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;z-index:40}
+.upd[hidden],.wn[hidden]{display:none}
+.upd img{width:52px;height:52px;border-radius:12px}
+.upd b{display:block;font-size:17px}
+.upd .s{font-size:14px;color:var(--mut)}
+.upd ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.upd .bt{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.wn{position:fixed;inset:0;background:rgba(4,14,18,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.wn .c{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.wn img{border-radius:14px;display:block;margin-bottom:12px}
+.wn ul{padding-left:20px;margin:8px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}
+.brand svg{flex:none}
+.brand small{font-weight:500;color:var(--bmut);font-size:14px}
+.prog{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--bmut)}
+.prog b{color:var(--bink);font-weight:600}
+.pbar{width:110px;height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--lv);width:0}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding:8px max(3vw,16px) 0;scrollbar-width:thin}
+nav.tabs a{flex:none;color:var(--bmut);text-decoration:none;padding:9px 14px 11px;border-radius:8px 8px 0 0;font-weight:600;font-size:15px;display:flex;align-items:center;gap:7px;min-height:44px}
+nav.tabs a:hover{color:var(--bink);background:#ffffff0d}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav.tabs a .ck{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;opacity:.7}
+nav.tabs a .ck.done{background:var(--lv);border-color:var(--lv);opacity:1}
+main{padding:clamp(20px,3vw,40px) max(3vw,16px) 64px;max-width:1320px;margin:0 auto}
+.mhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin-bottom:18px}
+.mhead h1{font-size:clamp(30px,4vw,44px)}
+.mhead p{margin:0;color:var(--mut);max-width:62ch;font-size:17px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.board{background:var(--board);color:var(--bink);border-radius:12px;padding:12px;position:relative}
+.board svg text{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+.simgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+@media(max-width:980px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+.stack16{display:grid;gap:16px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.sub button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600}
+.sub button[aria-pressed=true]{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:0 0 12px}
+.ctl>span{font-size:15px;color:var(--mut)}
+.ctl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--hvt);height:28px}
+.ctl input[type=number],.ctl select{grid-column:1/-1;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px;min-height:44px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--hvt);flex:none}
+.btn{border:0;background:var(--btn);color:var(--btnk);border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mvt);outline-offset:2px}
+.lbl{font-size:13px;color:var(--mut);font-weight:600;margin:14px 0 6px}
+.res{display:grid;gap:8px}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600;border:1px solid var(--line)}
+.verdict.ok{border-color:var(--ok);color:var(--ok)}
+.verdict.bad{border-color:var(--bad);color:var(--bad)}
+.verdict.warn{border-color:var(--warn);color:var(--warn)}
+.verdict small{display:block;font-weight:500;color:var(--ink);margin-top:4px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:13px "Barlow Semi Condensed",Barlow,sans-serif;fill:var(--mut)}
+.fig .ax{stroke:var(--line)}
+.fig .gr{stroke:var(--line);stroke-dasharray:2 4}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.learn{display:grid;gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-top:28px;align-items:start}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+.sthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stn{font-size:14px;color:var(--mut);font-weight:600}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;font-weight:600;padding:0}
+.dots button.seen{background:var(--soft)}
+.dots button[aria-current=step]{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+.steps h2{font-size:26px;margin:2px 0 10px}
+.stbody{font-size:17px;max-width:68ch}
+.stbody p{margin:0 0 10px}
+.stbody ul{margin:0 0 10px;padding-left:20px}
+.stbody li{margin:0 0 4px}
+.calc{background:var(--soft);border-radius:10px;padding:12px 14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.calc b{white-space:nowrap}
+.key{border-left:4px solid var(--hvt);padding:4px 0 4px 12px;margin:10px 0;font-weight:600}
+.stnav{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+.quiz h2{font-size:22px;margin-bottom:8px}
+.qq{font-weight:600;font-size:17px;margin:6px 0 10px}
+.qo{display:grid;gap:6px}
+.qo button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer;font-size:16px}
+.qo button.good{border-color:var(--ok);color:var(--ok);font-weight:600}
+.qo button.wrong{border-color:var(--bad);color:var(--bad)}
+.qe{margin:10px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--soft);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--bmut);margin:8px 2px 0}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;display:flex;justify-content:space-between;gap:12px;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;font-weight:600;flex:none}.stack td.n{white-space:normal}.brand small{display:none}.prog .pbar{width:60px}}
+</style>
+<header class="top">
+  <div class="in">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 6h22M2 11h22" stroke="#ff6b57" stroke-width="2.4"/><path d="M8 6v14M18 11v9" stroke="#dbe6e9" stroke-width="2"/><rect x="5" y="14" width="6" height="6" fill="#dbe6e9"/><rect x="15" y="15" width="6" height="6" fill="none" stroke="#dbe6e9" stroke-width="1.6"/></svg>
+      <span>Poste HTB numérique <small>formation protections, IEC 61850, SCADA et essais</small></span>
+    </div>
+    <div class="prog" aria-live="polite"><span>Progression <b id="pg-t">0 %</b></span><span class="pbar"><i id="pg-b"></i></span></div>
+    <span class="acts"><button type="button" class="ver" id="ichip" hidden>Installer</button><a class="ver" href="#mises-a-jour" id="chip">v1.0.0</a></span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Modules"></nav>
+</header>
+<main id="main"><p>Chargement des modules…</p></main>
+<div class="upd" id="upd" hidden role="status"><img src="icons/icon-192.png" alt=""><div><b>Mise à jour disponible</b><span class="s" id="updS"></span><ul id="updN"></ul></div><div class="bt"><button type="button" class="btn ghost" id="updL">Plus tard</button><button type="button" class="btn" id="updG">Mettre à jour</button></div></div>
+<div class="wn" id="wn" hidden role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="c"><img src="icons/icon-192.png" alt="" width="64" height="64"><h2 id="wnT" style="font-size:26px">Quoi de neuf</h2><p class="note" id="wnV"></p><ul id="wnN"></ul><button type="button" class="btn" id="wnOk">Continuer</button></div></div>
+<script src="js/core.js" defer></script>
+<script src="js/poste.js" defer></script>
+<script src="js/barres.js" defer></script>
+<script src="js/transfo.js" defer></script>
+<script src="js/lignes.js" defer></script>
+<script src="js/iec61850.js" defer></script>
+<script src="js/cilo.js" defer></script>
+<script src="js/sat.js" defer></script>
+<script src="js/maj.js" defer></script>
+</body>
+</html>

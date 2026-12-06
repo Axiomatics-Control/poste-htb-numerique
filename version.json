@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "date": "6 décembre 2026",
+  "notes": [
+    "Première version installable : le poste, la protection de barres 87BB, le transformateur 87T, les lignes 21 · 87L · 25, IEC 61850, les interverrouillages et les essais SAT.",
+    "Fonctionne hors ligne une fois installée.",
+    "Les nouvelles versions sont proposées automatiquement, avec la liste des nouveautés."
+  ]
+}
