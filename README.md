@@ -46,6 +46,7 @@ Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` 
 | Essais SAT | Points d'essai 87BB et 87L, cahier de recette |
 | Valise CMC 356 | 13 missions de protection avec Test Universe : module, calcul du point d'essai, essai virtuel, fiche terrain |
 | Essais 61850 | 13 missions IEDScout / StationScout / CMC, lecteur de SCD local et matrice d'essais exportable, chasse aux anomalies GOOSE |
+| Appareils de mesure | 12 appareils (micro-ohmmètre, mégohmmètre, analyseur de disjoncteur, rapportmètre, ohmmètre d'enroulement, spintermètre, DGA, SFRA, analyseur et détecteur SF6, telluromètre, chariot SF6) : schéma de principe, caractéristiques, mode opératoire, critères normatifs, calculateurs |
 
 Le lecteur de SCD lit le fichier dans le navigateur de l'appareil : rien n'est envoyé ni publié.
 
