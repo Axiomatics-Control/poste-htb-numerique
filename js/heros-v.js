@@ -226,30 +226,68 @@ V.symboles = el => {
   };
   $(el, '#hz-defi').onclick = () => { quest = 0; score = 0; el.querySelectorAll('.hz-sy').forEach(x => { x._miss = false; x.style.filter = ''; }); ask(); };
 };
-V.barres = el => {
+V.barres = (el, sp = {}) => {
   const SC = {
     s: { n: 'Simple barre', dj: 4, bar: 'Les 4 départs sont perdus : tout le poste s\'éteint jusqu\'à la réparation.', ent: 'Le départ du disjoncteur en entretien est arrêté pendant tout l\'entretien.' },
-    d: { n: 'Double barre + couplage', dj: 5, bar: 'La protection de barres ouvre la barre 1 et le couplage : L1 et T1 sont coupés, puis l\'exploitant les reprend sur la barre 2 par les sectionneurs d\'aiguillage, en quelques minutes.', ent: 'Le départ du disjoncteur en entretien est arrêté. Mais on peut entretenir une barre entière sans rien couper.' },
-    h: { n: 'Disjoncteur et demi', dj: 6, bar: 'Les disjoncteurs côté barre 1 s\'ouvrent : aucun départ n\'est perdu, le courant passe par la barre 2.', ent: 'Aucun départ n\'est coupé : le courant contourne le disjoncteur en entretien.' } };
-  let sc = 's', ev = null;
+    st: { n: 'Simple barre tronçonnée', dj: 5, bar: 'Le disjoncteur de tronçonnement s\'ouvre : seuls L1 et T1, sur le tronçon en défaut, sont perdus. L\'autre moitié du poste continue.', ent: 'Le départ du disjoncteur en entretien est arrêté.' },
+    d: { n: 'Double barre + couplage', dj: 5, bar: 'La protection de barres ouvre les départs de la barre 1 et le couplage : L1 et T1 sont coupés, puis l\'exploitant les reprend sur la barre 2 par les sectionneurs d\'aiguillage, en quelques minutes.', ent: 'Le départ du disjoncteur en entretien est arrêté. Mais on peut entretenir une barre entière sans rien couper.' },
+    h: { n: 'Disjoncteur et demi', dj: 6, bar: 'Les disjoncteurs côté barre 1 s\'ouvrent : aucun départ n\'est perdu, le courant passe par la barre 2.', ent: 'Aucun départ n\'est coupé : le courant contourne le disjoncteur en entretien.' },
+    r: { n: 'Anneau', dj: 4, bar: 'Il n\'y a pas de jeu de barres. Prenons un défaut sur la ligne L1 : ses deux disjoncteurs voisins s\'ouvrent, seul L1 est coupé.', ent: 'L\'anneau s\'ouvre, mais aucun départ n\'est coupé. Attention : un second défaut pendant l\'entretien peut couper le poste en deux.' } };
+  let sc = sp.sc || 's', ev = null;
   const draw = () => {
     let h = ''; const lost = new Set(); const F = ['L1', 'T1', 'L2', 'T2'];
-    if (ev === 'bar') { if (sc === 's') F.forEach(f => lost.add(f)); if (sc === 'd') { lost.add('L1'); lost.add('T1'); } }
-    if (ev === 'ent' && sc !== 'h') lost.add('L1');
+    if (ev === 'bar') { if (sc === 's') F.forEach(f => lost.add(f)); if (sc === 'd' || sc === 'st') { lost.add('L1'); lost.add('T1'); } if (sc === 'r') lost.add('L1'); }
+    if (ev === 'ent' && (sc === 's' || sc === 'st' || sc === 'd')) lost.add('L1');
     const fc = f => lost.has(f) ? 'hv' : 'lv';
     const feeder = (x, yTop, f, open) => L(x, yTop, x, yTop + 30) + cbx(x, yTop + 46, 24, !open, open ? 'al' : 'ink') + L(x, yTop + 58, x, 250, fc(f), 2.4) + T(x, 272, f, { c: fc(f), w: 700 }) + (lost.has(f) ? T(x, 290, 'coupé', { c: 'hv', s: 13, w: 600 }) : '');
     const bc = b => ev === 'bar' && b === 1 ? 'al' : 'hv';
     if (sc === 's') { h += L(40, 70, 500, 70, bc(1), 6) + T(40, 58, 'barre', { a: 'start', c: 'hv', s: 13 }); [100, 210, 320, 430].forEach((x, i) => h += feeder(x, 70, F[i], ev === 'ent' && i === 0)); }
+    if (sc === 'st') { h += L(40, 70, 240, 70, bc(1), 6) + L(300, 70, 500, 70, 'hv', 6) + T(40, 58, 'tronçon 1', { a: 'start', c: 'hv', s: 13 }) + T(500, 58, 'tronçon 2', { a: 'end', c: 'hv', s: 13 }) + L(240, 70, 254, 70) + L(286, 70, 300, 70) + cbx(270, 70, 22, ev !== 'bar', ev === 'bar' ? 'al' : 'ink') + T(270, 104, 'tronçonnement', { c: 'mut', s: 12 }); [90, 180, 360, 450].forEach((x, i) => h += feeder(x, 70, F[i], ev === 'ent' && i === 0)); }
     if (sc === 'd') { h += L(40, 50, 500, 50, bc(1), 6) + L(40, 90, 500, 90, 'hv', 6) + T(40, 40, 'barre 1', { a: 'start', c: 'hv', s: 13 }) + T(40, 108, 'barre 2', { a: 'start', c: 'hv', s: 13 });
       [100, 210, 320, 430].forEach((x, i) => { const onB1 = i < 2; h += L(x - 10, 50, x - 10, 112, onB1 ? 'ink' : 'mut', 2, onB1 ? '' : 'stroke-dasharray="4 4"') + L(x + 10, 90, x + 10, 112, onB1 ? 'mut' : 'ink', 2, onB1 ? 'stroke-dasharray="4 4"' : '') + L(x - 10, 112, x + 10, 112) + feeder(x, 112, F[i], ev === 'ent' && i === 0); });
       h += L(500, 50, 520, 50) + L(520, 50, 520, 58) + cbx(520, 70, 20, ev !== 'bar', ev === 'bar' ? 'al' : 'ink') + L(520, 80, 520, 90) + T(520, 128, 'couplage', { c: 'mut', s: 12 }); }
     if (sc === 'h') { h += L(40, 40, 500, 40, bc(1), 6) + L(40, 260, 500, 260, 'hv', 6) + T(40, 30, 'barre 1', { a: 'start', c: 'hv', s: 13 }) + T(40, 284, 'barre 2', { a: 'start', c: 'hv', s: 13 });
-      [[150, 'L1', 'T1'], [370, 'L2', 'T2']].forEach(([x, a, b], d) => { [70, 150, 230].forEach((y, k) => { const op = (ev === 'bar' && k === 0) || (ev === 'ent' && d === 0 && k === 1); h += cbx(x, y, 24, !op, op ? 'al' : 'ink'); }); h += L(x, 40, x, 58) + L(x, 82, x, 138) + L(x, 162, x, 218) + L(x, 242, x, 260); h += L(x, 110, x + 60, 110, fc(a), 2.4) + T(x + 76, 115, a, { c: fc(a), w: 700, a: 'start' }) + L(x, 190, x + 60, 190, fc(b), 2.4) + T(x + 76, 195, b, { c: fc(b), w: 700, a: 'start' }); }); }
+      [[150, 'L1', 'T1'], [370, 'L2', 'T2']].forEach(([x, a, b], d) => { [70, 150, 230].forEach((y, k) => { const op = (ev === 'bar' && k === 0) || (ev === 'ent' && d === 0 && k === 1); h += cbx(x, y, 24, !op, op ? 'al' : 'ink'); }); h += L(x, 40, x, 58) + L(x, 82, x, 138) + L(x, 162, x, 218) + L(x, 242, x, 260); h += L(x, 110, x + 60, 110, fc(a), 2.4) + T(x + 76, 115, a, { c: fc(a), w: 700, a: 'start' }) + L(x, 190, x + 60, 190, fc(b), 2.4) + T(x + 76, 195, b, { c: fc(b), w: 700, a: 'start' }); });
+      h += T(260, 150, 'un « diamètre » :', { c: 'mut', s: 12 }) + T(260, 166, '3 disjoncteurs, 2 départs', { c: 'mut', s: 12 }); }
+    if (sc === 'r') { const N = [[180, 80, 'L1', -1, 0], [380, 80, 'T1', 1, 0], [380, 220, 'L2', 1, 0], [180, 220, 'T2', -1, 0]];
+      const opn = k => (ev === 'bar' && (k === 0 || k === 3)) || (ev === 'ent' && k === 1);
+      [[280, 80, 0], [380, 150, 1], [280, 220, 2], [180, 150, 3]].forEach(([x, y, k]) => { h += cbx(x, y, 24, !opn(k), opn(k) ? 'al' : 'ink'); });
+      h += L(180, 80, 268, 80, 'hv', 4) + L(292, 80, 380, 80, 'hv', 4) + L(380, 80, 380, 138, 'hv', 4) + L(380, 162, 380, 220, 'hv', 4) + L(380, 220, 292, 220, 'hv', 4) + L(268, 220, 180, 220, 'hv', 4) + L(180, 220, 180, 162, 'hv', 4) + L(180, 138, 180, 80, 'hv', 4);
+      N.forEach(([x, y, f, d]) => { h += L(x, y, x + d * 70, y, fc(f), 2.4) + T(x + d * 92, y + 5, f, { c: fc(f), w: 700 }) + (lost.has(f) ? T(x + d * 92, y + 22, 'coupé', { c: 'hv', s: 13, w: 600 }) : ''); });
+      h += T(280, 155, 'anneau', { c: 'mut', s: 13 }); }
     $(el, '#hz-g').innerHTML = h;
-    const s = SC[sc]; read(el, `<b>${s.n}</b> · ${s.dj} disjoncteurs pour 4 départs. ${ev === 'bar' ? '<br><b>Défaut sur la barre 1</b> : ' + s.bar : ev === 'ent' ? '<br><b>Entretien d\'un disjoncteur</b> : ' + s.ent : '<br>Lancez un événement pour comparer.'}`);
+    const s2 = SC[sc]; read(el, `<b>${s2.n}</b> · ${s2.dj} disjoncteurs pour 4 départs. ${ev === 'bar' ? '<br><b>' + (sc === 'r' ? 'Défaut sur L1' : 'Défaut sur la barre 1') + '</b> : ' + s2.bar : ev === 'ent' ? '<br><b>Entretien d\'un disjoncteur</b> : ' + s2.ent : '<br>Lancez un événement pour voir ce qui se passe.'}`);
   };
-  el.innerHTML = S(560, 300, '<g id="hz-g"></g>', 'Comparaison des architectures de jeux de barres') + ctl(seg('hz-sc', [['s', 'Simple barre'], ['d', 'Double barre + couplage'], ['h', 'Disjoncteur et demi']], 's', 'Architecture') + seg('hz-ev', [['', 'Normal'], ['bar', 'Défaut sur la barre 1'], ['ent', 'Entretien d\'un disjoncteur']], '', 'Événement')) + '<p class="hz-read"></p>';
-  window.U.onSeg(el, 'hz-sc', v => { sc = v; draw(); }); window.U.onSeg(el, 'hz-ev', v => { ev = v || null; draw(); }); draw();
+  const opts = (sp.list || ['s', 'st', 'd', 'h', 'r']).map(k => [k, SC[k].n]);
+  el.innerHTML = S(560, 300, '<g id="hz-g"></g>', 'Comparaison des architectures de jeux de barres') + ctl((opts.length > 1 ? seg('hz-sc', opts, sc, 'Architecture') : '') + seg('hz-ev', [['', 'Normal'], ['bar', sc === 'r' ? 'Défaut sur un départ' : 'Défaut sur la barre 1'], ['ent', 'Entretien d\'un disjoncteur']], '', 'Événement')) + '<p class="hz-read"></p>';
+  window.U.onSeg(el, 'hz-sc', v => { sc = v; ev = null; el.querySelectorAll('#hz-ev button').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === 0)); if (i === 1) b.textContent = sc === 'r' ? 'Défaut sur un départ' : 'Défaut sur la barre 1'; }); draw(); }); window.U.onSeg(el, 'hz-ev', v => { ev = v || null; draw(); }); draw();
+};
+V.transfert = el => {
+  const st = { cp: false, s1: true, s2: false, dj: true, over: false, ok: false };
+  const draw = msg => {
+    const on1 = st.s1, on2 = st.s2, x = 260, c = on1 && on2 ? 'vio' : on2 ? 'mv' : on1 ? 'hv' : 'mut';
+    const dv = (k, inner, lx, ly, lab, state) => `<g class="hz-dv" data-k="${k}" style="cursor:pointer"><rect x="${lx - 26}" y="${ly - 24}" width="52" height="48" rx="8" fill="#16323b" stroke="#ffffff40"/>${inner}</g>`;
+    let h = L(40, 40, 520, 40, 'hv', 6) + T(46, 30, 'barre 1', { a: 'start', c: 'hv', w: 700, s: 13 }) + L(40, 100, 520, 100, 'mv', 6) + T(46, 124, 'barre 2', { a: 'start', c: 'mv', w: 700, s: 13 });
+    h += L(470, 40, 470, 52) + dv('cp', cbx(470, 70, 24, st.cp), 470, 70) + L(470, 82, 470, 100) + T(500, 66, 'couplage', { a: 'start', w: 600, s: 14 }) + T(500, 82, st.cp ? 'fermé' : 'ouvert', { a: 'start', c: st.cp ? 'al' : 'mut', s: 13 });
+    h += L(x - 30, 40, x - 30, 88, on1 ? 'hv' : 'mut', 2.4) + P(`M${x - 30},88 a12,12 0 0,1 0,24`, on1 ? 'hv' : 'mut', 2.4) + L(x - 30, 112, x - 30, 150, on1 ? 'hv' : 'mut', 2.4) + dv('s1', sw(x - 30, 150, 186, st.s1, on1 ? 'hv' : 'ink'), x - 30, 168) + L(x + 30, 100, x + 30, 150, on2 ? 'mv' : 'mut', 2.4) + dv('s2', sw(x + 30, 150, 186, st.s2, on2 ? 'mv' : 'ink'), x + 30, 168);
+    h += T(x - 64, 172, 'vers', { a: 'end', s: 12, c: 'mut' }) + T(x - 64, 186, 'barre 1', { a: 'end', s: 12, c: 'hv', w: 600 }) + T(x + 64, 172, 'vers', { a: 'start', s: 12, c: 'mut' }) + T(x + 64, 186, 'barre 2', { a: 'start', s: 12, c: 'mv', w: 600 });
+    h += L(x - 30, 186, x - 30, 200, c, 2.4) + L(x + 30, 186, x + 30, 200, c, 2.4) + L(x - 30, 200, x + 30, 200, c, 2.4) + L(x, 200, x, 218, c, 2.6) + cbx(x, 232, 26, st.dj) + L(x, 245, x, 290, c, 2.6) + `<path d="M${x - 8},282l8,14l8,-14" fill="none" stroke="${col(c)}" stroke-width="2.6"/>` + T(x + 24, 236, 'disjoncteur de L1', { a: 'start', s: 13, c: 'mut' }) + T(x + 24, 286, 'L1 : ' + (on1 && on2 ? 'sur les deux barres' : on2 ? 'sur la barre 2' : on1 ? 'sur la barre 1' : 'hors tension'), { a: 'start', s: 14, w: 700, c });
+    if (msg && msg.arc) h += `<circle cx="${msg.x}" cy="168" r="30" fill="${C.al}" opacity=".35"/>${bolt(msg.x + 8, 146, 1.4)}`;
+    $(el, '#hz-g').innerHTML = h;
+    read(el, msg ? msg.t : st.ok ? '<b>Réussi : L1 est passée sur la barre 2 sans la moindre coupure.</b> Couplage fermé, fermeture vers la nouvelle barre, puis ouverture vers l\'ancienne.' : 'Mission : faire passer L1 de la barre 1 à la barre 2 <b>sans couper ses clients</b>. Touchez les appareils.');
+  };
+  el.innerHTML = S(560, 305, '<g id="hz-g"></g>', 'Jeu : transférer un départ d\'une barre à l\'autre') + ctl('<button type="button" class="btn ghost" id="hz-rst">Recommencer</button>') + '<p class="hz-read"></p>';
+  const fail = (t, xx) => { st.over = true; draw({ t: '<b style="color:#ff7f6d">⚡ ' + t + '</b> Appuyez sur Recommencer.', arc: true, x: xx }); };
+  $(el, '#hz-g').onclick = e => {
+    if (st.over) return; const g = e.target.closest('.hz-dv'); if (!g) return; const k = g.dataset.k;
+    if (k === 'cp') { if (st.cp && st.s1 && st.s2) { draw({ t: 'Refusé par l\'interverrouillage : pendant le transfert, L1 est sur les deux barres, le couplage doit rester fermé.' }); return; } st.cp = !st.cp; draw(st.cp ? { t: 'Couplage fermé : les deux barres sont reliées, au même potentiel. Étape suivante ?' } : null); return; }
+    if (k === 's2' && !st.s2) { if (!st.cp) { draw({ t: 'Refusé par l\'interverrouillage : couplage ouvert, les deux barres peuvent être à des potentiels différents. Fermer ce sectionneur relierait les barres par un appareil qui ne sait pas couper. On ferme d\'abord le couplage.' }); return; } st.s2 = true; draw({ t: 'Sectionneur vers la barre 2 fermé : L1 est un instant sur les deux barres. Aucun arc, puisque les barres sont au même potentiel.' }); return; }
+    if (k === 's1' && st.s1) { if (!st.s2) return fail('Arc électrique ! Vous avez ouvert le seul chemin du courant de L1 : un sectionneur ne coupe pas un courant de charge.', 230); st.s1 = false; st.ok = !st.s1 && st.s2 && st.dj; draw(); return; }
+    if (k === 's1' && !st.s1) { if (!st.cp) { draw({ t: 'Refusé par l\'interverrouillage : fermez d\'abord le couplage.' }); return; } st.s1 = true; st.ok = false; draw(); return; }
+    if (k === 's2' && st.s2) { if (!st.s1) return fail('Arc électrique ! C\'était le seul chemin du courant.', 290); st.s2 = false; draw(); return; }
+  };
+  $(el, '#hz-rst').onclick = () => { Object.assign(st, { cp: false, s1: true, s2: false, dj: true, over: false, ok: false }); draw(); };
+  draw();
 };
 
 /* ---------- Niveau 3 ---------- */

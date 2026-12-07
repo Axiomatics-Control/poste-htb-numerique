@@ -41,9 +41,11 @@ const CSS = `
 .hz-done{margin:12px 0 0;padding-left:22px;color:var(--bink)}.hz-done li{margin:4px 0}
 .hz-tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.hz-tl button{background:#16323b;color:var(--bink);border:1px solid #ffffff2a;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;min-height:56px;font-weight:600;font-size:15px}.hz-tl em{font-style:normal;color:#ffd23f;margin-right:8px;font-weight:700}
 .hz-cmd{font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hz-evl{font-size:14px;color:var(--bmut);margin:8px 0 0;padding-left:18px}
-.hz3-cv{border-radius:10px;overflow:hidden;min-height:260px;display:grid;background:#0e2027;cursor:grab}.hz3-cv canvas{display:block;width:100%!important}
+.hz3-cv{position:relative;border-radius:10px;overflow:hidden;min-height:260px;display:grid;background:#0e2027;cursor:grab}.hz3-cv canvas{display:block;width:100%!important}
+.hz3-lbls{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}.hz3-lbls[hidden]{display:none}
+.hz3-l{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;background:rgba(14,32,39,.82);color:#dbe6e9;border:1px solid #ffffff55;border-radius:7px;padding:2px 7px;font:600 12px/1.3 'Barlow Semi Condensed',Barlow,sans-serif;white-space:nowrap;min-height:0}.hz3-l::after{content:'';position:absolute;left:50%;bottom:-5px;width:1px;height:5px;background:#ffffff88}.hz3-l.on{background:#ffd23f;color:#0e2027;border-color:#ffd23f}
 .hz3-wait{place-self:center;color:var(--bmut);padding:20px;text-align:center}.hz3-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.hz3-parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hz3-parts button{background:transparent;color:var(--bink);border:1px solid #ffffff3d;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:14px}.hz3-parts button[aria-pressed=true]{background:#ffd23f;color:#0e2027;border-color:#ffd23f}
+.hz3-pd{margin-top:10px}.hz3-pd>summary{cursor:pointer;color:var(--bink);font-weight:600;font-size:15px;min-height:36px;display:flex;align-items:center}.hz3-parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hz3-parts button{background:transparent;color:var(--bink);border:1px solid #ffffff3d;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:14px}.hz3-parts button[aria-pressed=true]{background:#ffd23f;color:#0e2027;border-color:#ffd23f}
 .hz-g{border:0;background:none;padding:0;font:inherit;color:inherit;border-bottom:2px dotted var(--mvt);cursor:help}
 .hz-pop{position:fixed;z-index:45;width:min(360px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:14px 16px;font-size:15px}.hz-pop[hidden]{display:none}.hz-pop p{margin:6px 0 10px}
 .hz-chk{max-width:760px}.hz-chk h3{font-size:24px;margin-bottom:4px}
@@ -137,8 +139,8 @@ function glossView(box) {
   box.querySelector('#hz-q').oninput = e => { const q = e.target.value.trim().toLowerCase(); box.querySelectorAll('.hz-gl>div').forEach(d => { d.hidden = !!q && !d.dataset.s.includes(q); }); };
 }
 function d3View(box) {
-  const M = [['compare', 'AIS et GIS côte à côte'], ['gis', 'Travée GIS'], ['transfo', 'Transformateur 225/90 kV']];
-  const cur = st.d3 || 'transfo';
+  const M = [['poste', 'Poste AIS double barre'], ['gis9', 'Poste GIS 9 travées'], ['pylone', 'Ligne 225 kV'], ['compare', 'AIS et GIS côte à côte'], ['ais', 'Travée AIS'], ['gis', 'Travée GIS'], ['transfo', 'Transformateur'], ['disj', 'Disjoncteur'], ['sect', 'Sectionneurs'], ['mesure', 'TC et TT'], ['parafoudre', 'Parafoudre'], ['armoire', 'Armoire de protection'], ['salle', 'Salle de contrôle-commande'], ['aux', 'Auxiliaires'], ['alternateur', 'Alternateur']];
+  const cur = st.d3 || 'poste';
   box.innerHTML = `<p class="note" style="margin:0 0 10px">Glissez pour tourner, pincez ou utilisez la molette pour zoomer, touchez une pièce pour savoir à quoi elle sert.</p><div class="sub" id="hz-d3m"></div><div class="hz-b" id="hz-vis"></div>`;
   U.sub(box.querySelector('#hz-d3m'), M, cur, v => { st.d3 = v; draw(); });
   clean = HZ.D3.mount(box.querySelector('#hz-vis'), { model: cur });
