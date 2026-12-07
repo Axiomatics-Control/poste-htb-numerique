@@ -37,6 +37,7 @@ Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` 
 
 | Module | Simulateur |
 |---|---|
+| De zéro à héros | Parcours débutant en 7 niveaux et 29 leçons (bases de l'électricité, pourquoi la HT, le poste, les appareils, défauts et protections, poste numérique, sécurité) : schémas animés, petits jeux, maquettes 3D (transformateur, travée GIS, AIS et GIS côte à côte), lexique, rangs et examen final |
 | Le poste | Unifilaire cliquable, zones de protection, codes ANSI et nœuds logiques IEC 61850 |
 | Jeu de barres 87BB | P740 : zones, check zone, saturation TC, image des sectionneurs, zone morte du couplage |
 | Transformateur 87T | Adaptation des TC, retenue H2/H5, régleur, 64REF, triangle de Duval (DGA) |
@@ -54,3 +55,6 @@ Schémas, réglages et valeurs : exemples d'école. Pour un vrai poste, seuls le
 le plan de réglages et les manuels constructeur font foi.
 
 Police Barlow sous licence SIL OFL (`fonts/OFL.txt`).
+
+
+La maquette 3D utilise three.js (licence MIT, voir js/vendor/three-LICENSE.txt), embarqué dans l'application pour fonctionner hors ligne.
