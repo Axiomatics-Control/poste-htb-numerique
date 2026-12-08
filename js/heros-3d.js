@@ -328,7 +328,7 @@ MOD.aux = { t: 'Les auxiliaires du poste : batteries, chargeurs, services auxili
   } };
 
 /* ---------- moteur ---------- */
-HZ.D3 = { list: MOD };
+HZ.D3 = { list: MOD, lib: { COL, sup, panto, aisCB, aisCT, aisDS, aisVT, aisSA, tfo, kit } };
 HZ.D3.mount = function (el, o) {
   const md = MOD[(o && o.model) || 'transfo'] || MOD.transfo, info = md.info;
   let dead = false, cleanup = () => {};
@@ -344,13 +344,14 @@ HZ.D3.mount = function (el, o) {
     const parts = {};
     const part = (id, deco) => { if (!parts[id]) { const g = new THREE.Group(); g.userData.part = deco ? null : id; root.add(g); parts[id] = g; } return parts[id]; };
     let raf = 0, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, sel = null, inner = false, tour = null, last = performance.now();
-    let reqF = () => {}; const api = { req: () => reqF(), say: h => { if (h) rd.innerHTML = h; }, btn: (id, t) => { const b = bt.querySelector(`[data-x="${id}"]`); if (b) b.textContent = t; }, pick: id => choose(id) };
+    let reqF = () => {}, camT = null, readH = null; const api = { req: () => reqF(), say: h => { if (h) rd.innerHTML = h; }, btn: (id, t) => { const b = bt.querySelector(`[data-x="${id}"]`); if (b) b.textContent = t; }, pick: id => choose(id), cam: (c, d, t2, p2) => { camT = { c: new THREE.Vector3(...c), d, th: t2, ph: p2 }; auto = false; reqF(); }, onRead: f => { readH = f; }, wide: () => cv.clientWidth >= 560 };
+    rd.addEventListener('click', e => { if (readH) readH(e); });
     const conf = md.build(THREE, K, part, api);
     if (conf.grid !== false) { const grid = new THREE.GridHelper(240, 120, 0x2c4650, 0x1c3038); grid.position.y = -0.11; scene.add(grid); }
     const cam = new THREE.PerspectiveCamera(38, 1.6, 0.1, 900), tgt = new THREE.Vector3(...conf.center);
     const v0 = { th: conf.th ?? 0.8, ph: conf.ph ?? 1.08, d: conf.dist }; let th = v0.th, ph = v0.ph, dist = v0.d;
     const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.outputColorSpace = THREE.SRGBColorSpace;
-    cv.querySelector('.hz3-wait').remove(); cv.insertBefore(ren.domElement, lb); ren.domElement.setAttribute('aria-label', md.t + ' : maquette 3D'); ren.domElement.setAttribute('role', 'img');
+    cv.querySelector('.hz3-wait').remove(); cv.insertBefore(ren.domElement, lb); if (conf.uni) { const ud = document.createElement('div'); ud.className = 'hz3-uni'; cv.after(ud); conf.uni(ud); } ren.domElement.setAttribute('aria-label', md.t + ' : maquette 3D'); ren.domElement.setAttribute('role', 'img');
     const anch = {}; Object.keys(info).forEach(k => { if (!parts[k]) return; if (conf.anchors && conf.anchors[k]) { anch[k] = new THREE.Vector3(...conf.anchors[k]); return; } const b = new THREE.Box3().setFromObject(parts[k]); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()); anch[k] = new THREE.Vector3(c.x, b.max.y + 0.08 * (b.max.y - b.min.y) + 0.1, c.z); });
     const tags = (conf.tags || Object.entries(anch).filter(([k]) => k !== 'hum' && (!conf.only || conf.only.includes(k))).map(([k, p]) => [info[k][0], p, k])).map(([t, p, id]) => ({ t, p: p.isVector3 ? p : new THREE.Vector3(...p), id }));
     lb.innerHTML = tags.map((g, i) => `<button type="button" class="hz3-l" data-i="${i}">${esc(g.t)}</button>`).join('');
@@ -359,7 +360,7 @@ HZ.D3.mount = function (el, o) {
     const placeLabels = () => { lb.hidden = !labOn; if (!labOn) return; const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight; [...lb.children].forEach((b, i) => { v.copy(tags[i].p).project(cam); const pg = tags[i].id && parts[tags[i].id], vis = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 && !(pg && !pg.visible); b.style.display = vis ? '' : 'none'; if (vis) b.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%,-100%)`; b.classList.toggle('on', !!sel && tags[i].id === sel); }); };
     lb.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; auto = false; const id = tags[+b.dataset.i].id; if (id && info[id]) choose(id === sel ? null : id); };
     const place = () => { cam.position.set(tgt.x + dist * Math.sin(ph) * Math.sin(th), tgt.y + dist * Math.cos(ph), tgt.z + dist * Math.sin(ph) * Math.cos(th)); cam.lookAt(tgt); };
-    const frame = now => { raf = 0; if (dead) return; const t2 = now || performance.now(), dt = Math.min(0.05, (t2 - last) / 1000); last = t2; if (auto) th += dt * 0.15; const anim = conf.tick ? conf.tick(dt) : false; place(); ren.render(scene, cam); placeLabels(); if (auto || anim) raf = requestAnimationFrame(frame); };
+    const frame = now => { raf = 0; if (dead) return; const t2 = now || performance.now(), dt = Math.min(0.05, (t2 - last) / 1000); last = t2; if (auto) th += dt * 0.15; let mv = false; if (camT) { const f = 1 - Math.exp(-dt * 3.2); let dth = camT.th - th; dth = Math.atan2(Math.sin(dth), Math.cos(dth)); th += dth * f; ph += (camT.ph - ph) * f; dist += (camT.d - dist) * f; tgt.lerp(camT.c, f); if (Math.abs(dth) < 0.002 && Math.abs(camT.ph - ph) < 0.002 && Math.abs(camT.d - dist) < 0.05 && tgt.distanceTo(camT.c) < 0.05) camT = null; mv = true; } const anim = conf.tick ? conf.tick(dt) : false; place(); ren.render(scene, cam); placeLabels(); if (auto || anim || mv) raf = requestAnimationFrame(frame); };
     const req = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }; reqF = req;
     const size = () => { const w = cv.clientWidth || 600, h = Math.max(280, Math.min(520, Math.round(w * 0.64))); ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); req(); };
     const ro = new ResizeObserver(size); ro.observe(cv); size();
@@ -383,7 +384,7 @@ HZ.D3.mount = function (el, o) {
     cvs.addEventListener('pointerdown', e => { cvs.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; auto = false; clearInterval(tour); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
     cvs.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
       if (pts.size === 1) { th -= dx * 0.008; ph = Math.max(0.15, Math.min(1.52, ph - dy * 0.006)); } else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.max(conf.dist * 0.12, Math.min(conf.dist * 2.2, dist * pinch / d)); pinch = d; } req(); });
-    const up = e => { if (pts.size === 1 && moved < 6) { const r = cvs.getBoundingClientRect(), p2 = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(p2, cam); let id = null; for (const h of rc.intersectObjects(root.children, true)) { let o2 = h.object, vis = true; while (o2 && !o2.userData.part) { if (!o2.visible) vis = false; o2 = o2.parent; } if (o2 && o2.visible && vis && info[o2.userData.part]) { id = o2.userData.part; break; } } choose(id === sel ? null : id); } pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
+    const up = e => { if (pts.size === 1 && moved < 6) { const r = cvs.getBoundingClientRect(), p2 = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(p2, cam); let id = null; if (conf.devPick) { for (const h of rc.intersectObjects(root.children, true)) { let o3 = h.object, dv = null, vis = true; while (o3) { if (!o3.visible) vis = false; if (!dv && o3.userData.dev) dv = o3.userData.dev; o3 = o3.parent; } if (vis && dv) { conf.devPick(dv); pts.delete(e.pointerId); req(); return; } if (vis) break; } } for (const h of rc.intersectObjects(root.children, true)) { let o2 = h.object, vis = true; while (o2 && !o2.userData.part) { if (!o2.visible) vis = false; o2 = o2.parent; } if (o2 && o2.visible && vis && info[o2.userData.part]) { id = o2.userData.part; break; } } choose(id === sel ? null : id); } pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
     cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = 0; });
     cvs.addEventListener('wheel', e => { e.preventDefault(); auto = false; dist = Math.max(conf.dist * 0.12, Math.min(conf.dist * 2.2, dist * (1 + Math.sign(e.deltaY) * 0.1))); req(); }, { passive: false });
     req();

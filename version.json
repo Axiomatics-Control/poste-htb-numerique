@@ -1,10 +1,9 @@
 {
-  "version": "1.4.0",
-  "date": "7 décembre 2026",
+  "version": "1.5.0",
+  "date": "8 décembre 2026",
   "notes": [
-    "De zéro à héros, chapitres plus explicites : 35 leçons et 105 cartes, dont trois leçons détaillées sur les architectures de jeux de barres (simple barre, tronçonnée, double barre et couplage, disjoncteur et demi, anneau, tableau de choix).",
-    "Nouveaux jeux : transférer un départ d’une barre à l’autre sans coupure, cinq architectures face à un défaut de barre ou à un entretien.",
-    "15 maquettes 3D réalistes avec étiquettes : poste AIS double barre animé (transfert de barre, défaut de barre), poste GIS 9 travées, ligne 225 kV double terne, disjoncteur en coupe, sectionneurs animés, TC et TT, parafoudre, armoire de protection, salle de contrôle-commande, auxiliaires, alternateur.",
-    "Nouvelles leçons : production de l’électricité, lignes aériennes et souterraines, bâtiment de commande et auxiliaires, plan de protection d’un poste."
+    "Nouvelle leçon « Les jeux de barres en vrai : comment se branchent les phases » : les trois tubes de la barre, le chemin d’une phase du portique au pantographe, pourquoi ça ne fait pas court-circuit, et un exercice de mise à la terre d’une ligne.",
+    "4 nouvelles maquettes 3D des jeux de barres, phase par phase (L1 rouge, L2 jaune, L3 bleu) : simple barre, barre tronçonnée, double barre avec couplage, disjoncteur et demi. Chacune avec visite guidée, une phase à la fois, phases écartées en trois étages, et le schéma unifilaire vu de dessus synchronisé avec la 3D.",
+    "Manœuvres en 3D : touchez un disjoncteur ou un sectionneur, les interverrouillages refusent les manœuvres dangereuses et expliquent pourquoi ; le courant circule en particules dans chaque phase ; défauts de barre, transfert de barre et entretien de disjoncteur animés."
   ]
 }
