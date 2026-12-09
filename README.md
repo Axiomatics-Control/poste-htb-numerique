@@ -44,6 +44,7 @@ Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` 
 | Lignes 21 · 87L · 25 | Plan R-X et téléaction POTT, 87L et asymétrie du canal, synchronoscope |
 | IEC 61850 et réseau | Modèle de données, trames GOOSE, redondance PRP/RSTP, fichiers SCL |
 | Interverrouillages et SCCN | Commandes SBO façon zenon, équations CILO, défis d'exploitation |
+| Tableau GIS 36 kV | Étude de cas d'un tableau 30 kV double barre de 12 cellules (anonymisé) : cellules, TC et fonctions des IED, logique d'interverrouillage de la cellule arrivée avec défis et recherche de panne, protection de barres par verrouillage inverse (50LBB), circuits de déclenchement (2 bobines, TCS, 86, antipompage), lecture d'un schéma développé, fiches d'essais CMC 356 / SAT |
 | Essais SAT | Points d'essai 87BB et 87L, cahier de recette |
 | Valise CMC 356 | 13 missions de protection avec Test Universe : module, calcul du point d'essai, essai virtuel, fiche terrain |
 | Essais 61850 | 13 missions IEDScout / StationScout / CMC, lecteur de SCD local et matrice d'essais exportable, chasse aux anomalies GOOSE |

@@ -1,9 +1,10 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "date": "9 décembre 2026",
   "notes": [
-    "Protections propres du transformateur : deux nouvelles leçons (niveau 3) avec un schéma animé pour chacune : relais Buchholz (défaut lent, défaut violent, fuite), analyse du gaz, soupape de surpression, clapet de retenue d’huile, masse-cuve, températures d’huile et d’enroulement avec image thermique, niveau d’huile, assécheur, protection du régleur, et un jeu « alarme ou déclenchement ? ».",
-    "Nouvelle maquette 3D : le transformateur et toutes ses protections propres, avec les animations défaut lent, arc interne, défaut à la masse, respiration du conservateur et défaut du régleur.",
-    "Nouveau chapitre au niveau 4 sur les protections électriques du poste : lire un code ANSI (IEEE C37.2), dictionnaire de 41 codes, protections du transformateur (qui voit quel défaut), des jeux de barres et du couplage (87B, zone morte, 50BF), des lignes (21, téléaction, 87L, 67N, 79) et des départs HTA (sélectivité des 50/51), et un plan de protection cliquable."
+    "Nouvel onglet « Tableau GIS 36 kV » : l’étude de cas d’un vrai tableau 30 kV double barre de 12 cellules, d’après un dossier conforme à exécution anonymisé et redessiné. Unifilaire cliquable : appareils et repères de chaque cellule, TC à plusieurs noyaux (5P20, 0,5, double rapport) avec les calculs, fonctions des IED reliées aux codes ANSI.",
+    "Simulateur de la logique réelle de la cellule arrivée : conditions de fermeture du disjoncteur, sectionneurs, transfert de barre en charge, mise à la terre du câble par le disjoncteur, défis et recherche de panne à partir des voyants.",
+    "Protection de barres par verrouillage inverse (50LBB) : placez le défaut, voyez qui bloque qui selon les barres et le couplage, et ce qui se passe si la liaison de blocage est coupée. Circuits de déclenchement animés : deux bobines, surveillance TCS, 86, antipompage.",
+    "Lire un schéma développé (renvois de folio, cartouche, repères IEC 81346, bornes sectionnables de TC, entrées binaires) et fiches d’essais CMC 356 / SAT par type de cellule, avec les valeurs d’injection calculées."
   ]
 }
