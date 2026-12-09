@@ -17,13 +17,13 @@ const bolt = (x, y, s = 1, c = 'al') => `<path d="M${x},${y} l${-7 * s},${14 * s
 const ctl = h => `<div class="hz-ctl">${h}</div>`;
 const rng = (id, lab, min, max, step, val, out) => window.U.range(id, lab, min, max, step, val, out);
 const seg = (id, o, v, l) => window.U.seg(id, o, v, l);
-function loop(fn) { if (RM) { fn(1.2, true); return () => {}; } let id, on = true; const t0 = performance.now(); const f = t => { if (!on) return; fn((t - t0) / 1000); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { on = false; cancelAnimationFrame(id); }; }
+function loop(fn) { if (RM) { fn(1.2, true); return () => {}; } let id, on = true; const t0 = performance.now(); const f = t => { if (!on) return; fn(Math.max(0, (t - t0) / 1000)); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { on = false; cancelAnimationFrame(id); }; }
 const $ = (el, s) => el.querySelector(s);
 const read = (el, h) => { const r = $(el, '.hz-read'); if (r) r.innerHTML = h; };
 const coil = (x, y, k, c = 'ink', vert = true) => { let d = `M${x},${y}`; for (let i = 0; i < k; i++) d += vert ? 'a7,5 0 1,1 0,10' : 'a5,7 0 1,1 10,0'; return P(d, c, 2.2); };
 const sw = (x, y1, y2, closed, c = 'ink') => closed ? L(x, y1, x, y2, c, 3) : L(x, y2, x - 16, y1 + 6, c, 3) + L(x - 6, y1, x + 6, y1, c, 3);
 const cbx = (x, y, s, closed, c = 'ink') => `<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="3" fill="${closed ? col(c) : C.bg}" stroke="${col(c)}" stroke-width="2.2"/>`;
-HZ.C = C;
+HZ.C = C; HZ.VH = { C, RM, n, esc, col, S, T, L, P, R, A, gnd, bolt, ctl, rng, seg, loop, $, read, coil, sw, cbx };
 
 /* ---------- Niveau 0 ---------- */
 V.eau = el => {

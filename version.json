@@ -1,9 +1,9 @@
 {
-  "version": "1.5.0",
-  "date": "8 décembre 2026",
+  "version": "1.6.0",
+  "date": "9 décembre 2026",
   "notes": [
-    "Nouvelle leçon « Les jeux de barres en vrai : comment se branchent les phases » : les trois tubes de la barre, le chemin d’une phase du portique au pantographe, pourquoi ça ne fait pas court-circuit, et un exercice de mise à la terre d’une ligne.",
-    "4 nouvelles maquettes 3D des jeux de barres, phase par phase (L1 rouge, L2 jaune, L3 bleu) : simple barre, barre tronçonnée, double barre avec couplage, disjoncteur et demi. Chacune avec visite guidée, une phase à la fois, phases écartées en trois étages, et le schéma unifilaire vu de dessus synchronisé avec la 3D.",
-    "Manœuvres en 3D : touchez un disjoncteur ou un sectionneur, les interverrouillages refusent les manœuvres dangereuses et expliquent pourquoi ; le courant circule en particules dans chaque phase ; défauts de barre, transfert de barre et entretien de disjoncteur animés."
+    "Protections propres du transformateur : deux nouvelles leçons (niveau 3) avec un schéma animé pour chacune : relais Buchholz (défaut lent, défaut violent, fuite), analyse du gaz, soupape de surpression, clapet de retenue d’huile, masse-cuve, températures d’huile et d’enroulement avec image thermique, niveau d’huile, assécheur, protection du régleur, et un jeu « alarme ou déclenchement ? ».",
+    "Nouvelle maquette 3D : le transformateur et toutes ses protections propres, avec les animations défaut lent, arc interne, défaut à la masse, respiration du conservateur et défaut du régleur.",
+    "Nouveau chapitre au niveau 4 sur les protections électriques du poste : lire un code ANSI (IEEE C37.2), dictionnaire de 41 codes, protections du transformateur (qui voit quel défaut), des jeux de barres et du couplage (87B, zone morte, 50BF), des lignes (21, téléaction, 87L, 67N, 79) et des départs HTA (sélectivité des 50/51), et un plan de protection cliquable."
   ]
 }

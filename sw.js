@@ -3,9 +3,9 @@
 // - Mises à jour façon App Store : la nouvelle version se télécharge en arrière-plan,
 //   puis s'installe quand on appuie sur « Mettre à jour » dans l'application.
 // - Cache préfixé « phtb- » : il ne touche jamais aux caches des autres applis d'Axiomatics-Control.
-const VERSION = 'phtb-1.5.0';
+const VERSION = 'phtb-1.6.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
-  'js/core.js', 'js/heros-v.js', 'js/heros-3d.js', 'js/heros-archi.js', 'js/heros-l.js', 'js/heros.js', 'js/vendor/three.min.js', 'js/poste.js', 'js/barres.js', 'js/transfo.js', 'js/lignes.js', 'js/iec61850.js', 'js/cilo.js', 'js/sat.js', 'js/missions.js', 'js/omicron.js', 'js/essais61850.js', 'js/appareils.js', 'js/maj.js',
+  'js/core.js', 'js/heros-v.js', 'js/heros-3d.js', 'js/heros-archi.js', 'js/heros-prot.js', 'js/heros-l.js', 'js/heros.js', 'js/vendor/three.min.js', 'js/poste.js', 'js/barres.js', 'js/transfo.js', 'js/lignes.js', 'js/iec61850.js', 'js/cilo.js', 'js/sat.js', 'js/missions.js', 'js/omicron.js', 'js/essais61850.js', 'js/appareils.js', 'js/maj.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/barlow-400.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2',
   'fonts/barlow-semi-condensed-500.woff2', 'fonts/barlow-semi-condensed-600.woff2'];
