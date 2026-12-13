@@ -244,8 +244,8 @@ function vLBB(el, st) {
     el.querySelector('#lb-rd').innerHTML = txt;
   };
   let lastS = -1;
-  const loop = now => { if (dead || !el.isConnected) return; if (t0 === null) t0 = now; const s = Math.max(0, (now - t0) / 1000); if (s < 3.2 || lastS < 3.2) { draw(s); lastS = s; } raf = requestAnimationFrame(loop); };
-  const restart = () => { t0 = matchMedia('(prefers-reduced-motion: reduce)').matches ? performance.now() - 5000 : null; lastS = -1; };
+  const loop = () => { if (dead || !el.isConnected) return; const now = U.clk.now(); if (t0 === null) t0 = now; const s = Math.max(0, (now - t0) / 1000); if (s < 3.2 || lastS < 3.2) { draw(s); lastS = s; } raf = requestAnimationFrame(loop); };
+  const restart = () => { U.clk.pause(false); t0 = matchMedia('(prefers-reduced-motion: reduce)').matches ? U.clk.now() - 5000 : null; lastS = -1; };
   el.innerHTML = `<div class="simgrid"><div class="board"><div id="lb-svg"></div><p class="hz-read" id="lb-rd" style="margin:10px 2px 0;font-size:16px;line-height:1.5;color:var(--bink)"></p><div class="legend"><span><i style="background:${C.al}"></i>voit le défaut</span><span><i style="background:${C.vio}"></i>bloqué</span><span><i style="background:${C.hv}"></i>déclenche</span><span>Touchez un éclair (1 à 4) pour placer le défaut</span></div></div>
     <div class="stack16"><div class="card"><div class="lbl" style="margin-top:0">Configuration</div>${segH('lb-ic1', [['1', 'A1 sur barre 1'], ['2', 'A1 sur barre 2']], cf.ic1, 'Arrivée A1')}${segH('lb-ic2', [['1', 'A2 sur barre 1'], ['2', 'A2 sur barre 2']], cf.ic2, 'Arrivée A2')}${segH('lb-d', [['1', 'D1 sur barre 1'], ['2', 'D1 sur barre 2']], cf.d, 'Départ')}${segH('lb-bc', [['1', 'Couplage fermé'], ['0', 'Couplage ouvert']], cf.bc, 'Couplage')}<label class="chk"><input type="checkbox" id="lb-cut" ${cf.cut ? 'checked' : ''}> Couper la liaison de blocage</label><button type="button" class="btn" id="lb-re">Rejouer</button></div>
     <div class="card"><div class="lbl" style="margin-top:0">Le principe</div><p>Une protection de barres « logique », sans TC dédiés : chaque départ qui voit un défaut envoie un <b>blocage</b> aux arrivées et au couplage. Une arrivée qui voit un défaut <b>sans</b> recevoir de blocage en déduit que le défaut est sur la barre, et déclenche vite (étage 50LBB, ≈ 0,1 s) au lieu d'attendre sa temporisation de secours.</p><p class="note">Le blocage dépend de la barre sur laquelle est chaque cellule et de l'état du couplage : c'est la même « image des sectionneurs » que pour une 87B.</p></div></div></div>`;
@@ -253,6 +253,7 @@ function vLBB(el, st) {
   el.querySelector('#lb-cut').onchange = e => { cf.cut = e.target.checked; restart(); };
   el.querySelector('#lb-re').onclick = restart;
   el.querySelector('#lb-svg').addEventListener('pointerdown', e => { const g = e.target.closest('[data-fl]'); if (!g) return; cf.f = g.dataset.fl; restart(); });
+  el.querySelector('#lb-rd').after(U.clk.bar(restart));
   restart(); raf = requestAnimationFrame(loop);
   return () => { dead = true; cancelAnimationFrame(raf); };
 }
@@ -295,7 +296,7 @@ function vTrip(el) {
     if (S.ph === 'pump') { const cyc = Math.floor(s / 1.2), ph2 = s % 1.2; const maxc = S.ap ? 1 : 5;
       if (cyc < maxc) { const want = ph2 < 0.6 ? 1 : 0; if (want !== S.cb) { S.cb = want; if (want) S.cnt = cyc + 1; } } else { S.cb = 0; S.ph = null; S.msg = S.ap ? '<b>Antipompage actif</b> : le disjoncteur a fermé sur le défaut, déclenché, et <b>reste ouvert</b> bien que l\'ordre de fermeture soit toujours maintenu. Il faut relâcher l\'ordre puis le redonner.' : `<b>Sans antipompage</b> : ordre de fermeture maintenu + défaut = le disjoncteur ferme, déclenche, referme… ${S.cnt} fois ici. Chaque fermeture sur le défaut l'use et secoue le réseau.`; } }
   };
-  const frame = t => { if (dead || !el.isConnected) return; now = t; step(); draw(); raf = requestAnimationFrame(frame); };
+  const frame = () => { if (dead || !el.isConnected) return; now = U.clk.now(); step(); draw(); raf = requestAnimationFrame(frame); };
   el.innerHTML = `<div class="simgrid"><div class="board"><div id="tr-svg"></div><p id="tr-rd" style="margin:10px 2px 0;font-size:16px;line-height:1.5;color:var(--bink)"></p></div>
     <div class="stack16"><div class="card"><div class="lbl" style="margin-top:0">Commandes</div><div style="display:grid;gap:8px">
       <button type="button" class="btn" data-t="trip">Ordre de déclenchement de la protection</button><button type="button" class="btn ghost" data-t="close">Ordre de fermeture</button><button type="button" class="btn ghost" data-t="rst">Réarmer le 86</button>
@@ -308,6 +309,7 @@ function vTrip(el) {
     if (t === 'rst') { S.lock = 0; S.msg = 'Relais 86 réarmé : la fermeture redevient possible.'; }
     if (t === 'pump') { if (S.lock) { S.msg = 'Réarmez d\'abord le 86.'; return; } S.cb = 0; S.cnt = 0; S.ph = 'pump'; S.t0 = now; S.msg = 'On ferme sur un câble resté en défaut, en maintenant l\'ordre de fermeture (bouton coincé, automatisme qui insiste)…'; } });
   el.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; S[k] = e.target.checked ? 1 : 0; if (k === 'br1' || k === 'br2') S.msg = e.target.checked ? `Circuit ${k.slice(2)} coupé : plus de courant de surveillance, le voyant <b>TCS ${k.slice(2)}</b> s'éteint et l'IED émet une alarme. Le disjoncteur reste déclenchable par l'autre circuit.` : `Circuit ${k.slice(2)} réparé.`; });
+  el.querySelector('#tr-rd').after(U.clk.bar(null)); U.clk.pause(false);
   raf = requestAnimationFrame(frame);
   return () => { dead = true; cancelAnimationFrame(raf); };
 }

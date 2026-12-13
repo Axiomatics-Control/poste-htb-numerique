@@ -19,9 +19,10 @@ const CSS = `
 .hz-crumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;color:var(--mut);font-weight:600;font-size:15px}
 .hz-lhead{border-left:6px solid var(--lc);padding:2px 0 2px 14px;margin-bottom:14px}.hz-lhead h2{font-size:clamp(26px,3.4vw,36px)}.hz-lhead p{margin:6px 0 10px;color:var(--mut);font-size:16px}
 .hz-dots{display:flex;gap:6px;flex-wrap:wrap}.hz-dots i{width:28px;height:6px;border-radius:3px;background:var(--line)}.hz-dots i.on{background:var(--lc)}.hz-dots i.q{width:14px;border-radius:50%;height:14px;margin-top:-4px}
-.hz-les{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.hz-les>.hz-b{order:-1}
+.hz-les{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.hz-les>.hz-bw{order:-1;min-width:0}
 .hz-les.solo{grid-template-columns:minmax(0,1fr);max-width:860px}
-@media(max-width:980px){.hz-les{grid-template-columns:minmax(0,1fr)}.hz-les>.hz-b{order:0}}
+@media(max-width:980px){.hz-les{grid-template-columns:minmax(0,1fr)}.hz-les>.hz-bw{order:0}}
+.hz-bw>.anim-bar{margin-top:8px}
 .hz-txt h3{font-size:24px;margin:2px 0 10px}.hz-cn{font-size:14px;color:var(--mut);font-weight:600}
 .hz-nav{display:flex;gap:8px;justify-content:space-between;margin-top:14px;grid-column:1/-1}
 .hz-b{background:var(--board);color:var(--bink);border-radius:14px;padding:12px}
@@ -58,7 +59,7 @@ const CSS = `
 .hz-focus>.mhead,.hz-focus>#hz-tabs{display:none}
 .hz-sc.ov{position:relative;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.hz-sc.ov.end{-webkit-mask-image:none;mask-image:none}
 .hz-hint{display:none;font-size:13px;color:var(--bmut);margin:4px 2px 0}.hz-b.ov .hz-hint{display:block}
-@media(max-width:600px){.hz-les>.hz-b,#hz-main>.hz-b{margin:0 -16px;border-radius:0;padding:10px}}`;
+@media(max-width:600px){.hz-les>.hz-bw{margin:0 -16px}.hz-les>.hz-bw>.hz-b,#hz-main .hz-bw>.hz-b{border-radius:0;padding:10px}#hz-main>.hz-bw{margin:0 -16px}.hz-bw>.anim-bar{padding:0 12px}}`;
 
 const NV = () => HZ.NIV, LS = () => HZ.L;
 const done = () => S.get('hz.done', {});
@@ -92,10 +93,17 @@ function cardsView(box) {
   const l = LS().find(x => x.id === st.lid), i = LS().indexOf(l), v = NV()[l.n], c = l.cards[st.card], last = st.card === l.cards.length - 1;
   box.innerHTML = `<nav class="hz-crumb"><button type="button" class="btn ghost" data-a="map">← Parcours</button><span>Niveau ${l.n} · Leçon ${i + 1} sur ${LS().length}</span></nav>
     <header class="hz-lhead" style="--lc:${v.c}"><h2>${esc(l.t)}</h2><p><b>Objectif :</b> ${esc(l.obj)}</p><div class="hz-dots" role="img" aria-label="Carte ${st.card + 1} sur ${l.cards.length}">${l.cards.map((_, k) => `<i class="${k <= st.card ? 'on' : ''}"></i>`).join('')}<i class="q"></i></div></header>
-    <div class="hz-les${c.v ? '' : ' solo'}" style="--lc:${v.c}"><div class="card hz-txt"><span class="hz-cn">Carte ${st.card + 1} sur ${l.cards.length}</span><h3>${esc(c.t)}</h3><div class="stbody">${gl(c.h)}</div></div>${c.v ? '<div class="hz-b" id="hz-vis"></div>' : ''}
+    <div class="hz-les${c.v ? '' : ' solo'}" style="--lc:${v.c}"><div class="card hz-txt"><span class="hz-cn">Carte ${st.card + 1} sur ${l.cards.length}</span><h3>${esc(c.t)}</h3><div class="stbody">${gl(c.h)}</div></div>${c.v ? '<div class="hz-bw"><div class="hz-b" id="hz-vis"></div></div>' : ''}
     <div class="hz-nav"><button type="button" class="btn ghost" data-a="prev"${st.card === 0 ? ' disabled' : ''}>Précédent</button><button type="button" class="btn" data-a="next">${last ? 'Vérifier mes acquis' : 'Suivant'}</button></div></div>`;
-  if (c.v) { const sp = typeof c.v === 'string' ? { k: c.v } : c.v, vis = box.querySelector('#hz-vis'); try { clean = HZ.V[sp.k](vis, sp) || null; } catch (e) { vis.textContent = 'Schéma indisponible.'; console.error(e); } hint(vis); }
+  if (c.v) { const sp = typeof c.v === 'string' ? { k: c.v } : c.v, vis = box.querySelector('#hz-vis'); const mount = () => { try { clean = HZ.V[sp.k](vis, sp) || null; } catch (e) { vis.textContent = 'Schéma indisponible.'; console.error(e); } hint(vis); }; mount(); animBar(vis, () => { if (clean) clean(); clean = null; vis.innerHTML = ''; vis.className = 'hz-b'; mount(); }); }
   S.set('hz.pos', { lid: l.id, card: st.card });
+}
+/* Barre pause / ralenti : elle apparaît dès qu'une animation du schéma utilise l'horloge commune */
+function animBar(vis, remount) {
+  const K = U.clk, wrap = vis.parentElement, t0 = performance.now(); let btn = null; K.pause(false);
+  const add = () => { if (!vis.isConnected || wrap.querySelector('.anim-bar')) return; wrap.append(K.bar(remount || btn ? () => { if (btn && btn.isConnected) btn.click(); else if (remount) { btn = null; remount(); } } : null)); };
+  setTimeout(() => { if (K.used > t0) add(); }, 450);
+  vis.addEventListener('click', e => { const b = e.target.closest('button'), tc = performance.now(); setTimeout(() => { if (K.used > tc) { if (b && b.isConnected && !b.closest('.anim-bar')) btn = b; add(); } }, 300); });
 }
 function hint(vis) {
   const sc = vis.querySelector('.hz-sc'); if (!sc) return;
@@ -142,9 +150,9 @@ function glossView(box) {
 function d3View(box) {
   const M = [['tprot', 'Transformateur : protections propres'], ['arch_s', 'Simple barre, phase par phase'], ['arch_t', 'Barre tronçonnée'], ['arch_d', 'Double barre et couplage'], ['arch_h', 'Disjoncteur et demi'], ['poste', 'Poste AIS double barre'], ['gis9', 'Poste GIS 9 travées'], ['pylone', 'Ligne 225 kV'], ['compare', 'AIS et GIS côte à côte'], ['ais', 'Travée AIS'], ['gis', 'Travée GIS'], ['transfo', 'Transformateur'], ['disj', 'Disjoncteur'], ['sect', 'Sectionneurs'], ['mesure', 'TC et TT'], ['parafoudre', 'Parafoudre'], ['armoire', 'Armoire de protection'], ['salle', 'Salle de contrôle-commande'], ['aux', 'Auxiliaires'], ['alternateur', 'Alternateur']];
   const cur = st.d3 || 'arch_s';
-  box.innerHTML = `<p class="note" style="margin:0 0 10px">Glissez pour tourner, pincez ou utilisez la molette pour zoomer, touchez une pièce pour savoir à quoi elle sert.</p><div class="sub" id="hz-d3m"></div><div class="hz-b" id="hz-vis"></div>`;
+  box.innerHTML = `<p class="note" style="margin:0 0 10px">Glissez pour tourner, pincez ou utilisez la molette pour zoomer, touchez une pièce pour savoir à quoi elle sert.</p><div class="sub" id="hz-d3m"></div><div class="hz-bw"><div class="hz-b" id="hz-vis"></div></div>`;
   U.sub(box.querySelector('#hz-d3m'), M, cur, v => { st.d3 = v; draw(); });
-  clean = HZ.D3.mount(box.querySelector('#hz-vis'), { model: cur });
+  clean = HZ.D3.mount(box.querySelector('#hz-vis'), { model: cur }); animBar(box.querySelector('#hz-vis'), null);
 }
 function draw(scroll) {
   stop(); const box = root.querySelector('#hz-main'); hidePop();

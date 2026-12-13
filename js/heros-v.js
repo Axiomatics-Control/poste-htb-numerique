@@ -17,7 +17,7 @@ const bolt = (x, y, s = 1, c = 'al') => `<path d="M${x},${y} l${-7 * s},${14 * s
 const ctl = h => `<div class="hz-ctl">${h}</div>`;
 const rng = (id, lab, min, max, step, val, out) => window.U.range(id, lab, min, max, step, val, out);
 const seg = (id, o, v, l) => window.U.seg(id, o, v, l);
-function loop(fn) { if (RM) { fn(1.2, true); return () => {}; } let id, on = true; const t0 = performance.now(); const f = t => { if (!on) return; fn(Math.max(0, (t - t0) / 1000)); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { on = false; cancelAnimationFrame(id); }; }
+function loop(fn) { if (RM) { fn(1.2, true); return () => {}; } let id, on = true; const K = window.U.clk, t0 = K.now(); const f = () => { if (!on) return; fn(Math.max(0, (K.now() - t0) / 1000)); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { on = false; cancelAnimationFrame(id); }; }
 const $ = (el, s) => el.querySelector(s);
 const read = (el, h) => { const r = $(el, '.hz-read'); if (r) r.innerHTML = h; };
 const coil = (x, y, k, c = 'ink', vert = true) => { let d = `M${x},${y}`; for (let i = 0; i < k; i++) d += vert ? 'a7,5 0 1,1 0,10' : 'a5,7 0 1,1 10,0'; return P(d, c, 2.2); };
@@ -312,7 +312,7 @@ V.coupure = el => {
     read(el, t < 4 ? 'Disjoncteur fermé : le courant passe.' : t < 18 ? 'Ordre de déclenchement : le mécanisme tire le contact mobile.' : t < 30 ? '<b>Les contacts sont séparés, mais un arc électrique continue de faire passer le courant.</b> Le SF6 est soufflé sur l\'arc.' : '<b>Au passage du courant par zéro, l\'arc s\'éteint</b> et le SF6, très isolant, empêche qu\'il se rallume. Le courant est coupé.');
   };
   frame(0);
-  $(el, '#hz-go').onclick = () => { if (stop) stop(); const t0 = performance.now(); if (RM) { frame(45); return; } let on = true; stop = () => { on = false; }; const f = () => { if (!on) return; const t = (performance.now() - t0) / 1000 * 16; frame(Math.min(t, 60)); if (t < 60) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  $(el, '#hz-go').onclick = () => { if (stop) stop(); const K = window.U.clk, t0 = K.now(); if (RM) { frame(45); return; } let on = true; stop = () => { on = false; }; const f = () => { if (!on) return; const t = (K.now() - t0) / 1000 * 16; frame(Math.min(t, 60)); if (t < 60) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   return () => stop && stop();
 };
 V.manoeuvre = el => {
@@ -421,8 +421,8 @@ V.reenc = el => {
   el.innerHTML = S(560, 170, St.map(([t], i) => `<g class="hz-st" data-i="${i}" opacity=".35"><circle cx="${60 + i * 110}" cy="60" r="28" fill="${C.pn}" stroke="${[C.al, C.hv, C.mut, C.mv, C.lv][i]}" stroke-width="3"/>${T(60 + i * 110, 67, String(i + 1), { s: 20, w: 700 })}${T(60 + i * 110, 112, t.split(' ').slice(0, 2).join(' '), { s: 13, w: 600 })}${T(60 + i * 110, 128, t.split(' ').slice(2).join(' '), { s: 13, w: 600 })}</g>` + (i < 4 ? A(`M${90 + i * 110},60 H${138 + i * 110}`, 'mut', 2) : '')).join('') + T(280, 160, 'Si le défaut est permanent, la ligne redéclenche et reste ouverte.', { c: 'mut', s: 13 }), 'Cycle de réenclenchement automatique') +
     ctl('<button type="button" class="btn" id="hz-go">Lancer le cycle</button>') + '<p class="hz-read"></p>';
   let tm = []; const show = i => { el.querySelectorAll('.hz-st').forEach(g => g.setAttribute('opacity', +g.dataset.i <= i ? 1 : 0.35)); read(el, `<b>${St[i][0]}</b> : ${St[i][1]}`); };
-  $(el, '#hz-go').onclick = () => { tm.forEach(clearTimeout); tm = St.map((_, i) => setTimeout(() => show(i), i * (RM ? 0 : 1100))); }; show(0);
-  return () => tm.forEach(clearTimeout);
+  $(el, '#hz-go').onclick = () => { tm.forEach(c => c()); tm = St.map((_, i) => window.U.clk.after(i * (RM ? 0 : 1100), () => show(i))); }; show(0);
+  return () => tm.forEach(c => c());
 };
 
 /* ---------- Niveau 4 ---------- */
@@ -438,7 +438,7 @@ V.chaine = el => {
     $(el, '#hz-trip').setAttribute('opacity', t >= 20 ? 1 : 0.2); $(el, '#hz-cb').innerHTML = t >= 70 ? cbx(110, 60, 30, false, 'al') : '';
     const e = [...E].reverse().find(x => t >= x[0]); if (e) read(el, `<b>${n(Math.min(t, 100), 0)} ms · ${e[1]}</b> : ${e[2]}`);
   };
-  $(el, '#hz-go').onclick = () => { if (stop) stop(); if (RM) { frame(100); return; } const t0 = performance.now(); let on = true; stop = () => { on = false; }; const f = () => { if (!on) return; const t = (performance.now() - t0) / 1000 * 25; frame(t); if (t < 100) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  $(el, '#hz-go').onclick = () => { if (stop) stop(); if (RM) { frame(100); return; } const K = window.U.clk, t0 = K.now(); let on = true; stop = () => { on = false; }; const f = () => { if (!on) return; const t = (K.now() - t0) / 1000 * 25; frame(t); if (t < 100) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   return () => stop && stop();
 };
 V.ansi = el => {

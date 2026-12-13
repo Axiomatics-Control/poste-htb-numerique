@@ -114,10 +114,11 @@ const M = {
     };
     U.onSeg(b, 'li-mode', v => { Y.mode = v; upd(); });
     [['du', 'du', v => n(v) + ' %'], ['df', 'df', v => n(v, 2) + ' Hz'], ['ph2', 'ph', v => v + '°'], ['mu', 'mu', v => v + ' %'], ['mf', 'mf', v => n(v, 2) + ' Hz'], ['mphi', 'mphi', v => v + '°']].forEach(([id, k, f]) => q('#li-' + id).oninput = e => { Y[k] = +e.target.value; q('#li-' + id + '-o').textContent = f(Y[k]); upd(); });
+    q('#li-go').after(U.clk.bar(() => q('#li-go').click()));
     q('#li-go').onclick = () => {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { Y.ph = Math.round(((Y.ph + 360 * Y.df * 5 + 540) % 360) - 180); q('#li-ph2').value = Y.ph; q('#li-ph2-o').textContent = Y.ph + '°'; upd(); return; }
-      cancelAnimationFrame(this.raf || 0); let last = performance.now(), t0 = last;
-      const step = now => { const dt = (now - last) / 1000; last = now; Y.ph = ((Y.ph + 360 * Math.max(Y.df, 0.01) * 5 * dt + 540) % 360) - 180; const r = Math.round(Y.ph); const inp = q('#li-ph2'); if (!inp) return; inp.value = r; q('#li-ph2-o').textContent = r + '°'; upd(); if (now - t0 < 6000) this.raf = requestAnimationFrame(step); };
+      cancelAnimationFrame(this.raf || 0); const K = U.clk; let last = K.now(), t0 = last;
+      const step = () => { const now = K.now(), dt = (now - last) / 1000; last = now; Y.ph = ((Y.ph + 360 * Math.max(Y.df, 0.01) * 5 * dt + 540) % 360) - 180; const r = Math.round(Y.ph); const inp = q('#li-ph2'); if (!inp) return; inp.value = r; q('#li-ph2-o').textContent = r + '°'; upd(); if (now - t0 < 6000) this.raf = requestAnimationFrame(step); };
       this.raf = requestAnimationFrame(step);
     };
     upd();

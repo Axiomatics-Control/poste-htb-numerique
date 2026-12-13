@@ -145,5 +145,30 @@ function start() {
   route();
 }
 document.addEventListener('DOMContentLoaded', start);
-window.U = { store, esc, n, range, seg, onSeg, sub, plot, ticks };
+/* Horloge commune des animations : l'utilisateur peut ralentir ou mettre en pause toutes les animations */
+const clk = (() => {
+  let sp = +store.get('anim.sp', 1) || 1, pz = false, vt = 0, lr = performance.now(), used = 0, rq = 0;
+  const subs = new Set(), q = [];
+  const sync = () => { const r = performance.now(); if (!pz) vt += (r - lr) * sp; lr = r; };
+  const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* */ } });
+  const pump = () => { rq = 0; const t = api.now(); q.sort((x, y) => x.due - y.due); while (q.length && q[0].due <= t) { const it = q.shift(); try { it.fn(); } catch (e) { console.error(e); } } if (q.length) rq = requestAnimationFrame(pump); };
+  const api = {
+    now() { sync(); used = performance.now(); return vt; },
+    get sp() { return sp; }, get paused() { return pz; }, get used() { return used; },
+    speed(v) { sync(); sp = v; store.set('anim.sp', v); emit(); },
+    pause(p) { sync(); pz = p === undefined ? !pz : !!p; emit(); },
+    after(ms, fn) { const it = { due: api.now() + ms, fn }; q.push(it); if (!rq) rq = requestAnimationFrame(pump); return () => { const i = q.indexOf(it); if (i >= 0) q.splice(i, 1); }; },
+    on(f) { subs.add(f); return () => subs.delete(f); },
+    bar(onReplay) {
+      const d = document.createElement('div'); d.className = 'anim-bar'; let seen = false;
+      const draw = () => { if (seen && !d.isConnected) { off(); return; } if (d.isConnected) seen = true;
+        d.innerHTML = `<button type="button" class="btn ghost" data-ab="p" aria-pressed="${pz}">${pz ? '▶ Reprendre' : '❚❚ Pause'}</button><span class="ab-l">Vitesse</span>${[[0.25, '× ¼'], [0.5, '× ½'], [1, '× 1']].map(([v, l]) => `<button type="button" class="btn ghost" data-ab="s" data-v="${v}" aria-pressed="${sp === v}" aria-label="Vitesse ${l}">${l}</button>`).join('')}${onReplay ? '<button type="button" class="btn ghost" data-ab="r">↺ Rejouer</button>' : ''}`; };
+      const off = api.on(draw);
+      d.addEventListener('click', e => { const b = e.target.closest('[data-ab]'); if (!b) return; const k = b.dataset.ab; if (k === 'p') api.pause(); if (k === 's') api.speed(+b.dataset.v); if (k === 'r') { api.pause(false); onReplay(); } });
+      draw(); return d;
+    }
+  };
+  return api;
+})();
+window.U = { store, esc, n, range, seg, onSeg, sub, plot, ticks, clk };
 }

@@ -39,7 +39,7 @@ Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` 
 |---|---|
 | De zéro à héros | Parcours débutant en 7 niveaux et 43 leçons, de « qu'est-ce qu'un volt » au poste numérique : schémas animés (dont chaque protection propre du transformateur : Buchholz, soupape, clapet, masse-cuve, températures, niveau, assécheur, régleur), dictionnaire des codes ANSI IEEE C37.2, protections du transformateur, des barres, des lignes et des départs HTA, petits jeux (transfert de barre, consignation, zones de protection…), 20 maquettes 3D réalistes et animées (transformateur et ses protections propres ; jeux de barres phase par phase : simple barre, tronçonnée, double barre et couplage, disjoncteur et demi, avec unifilaire synchronisé et manœuvres interverrouillées ; poste AIS double barre, poste GIS 9 travées, ligne 225 kV, transformateur, disjoncteur en coupe, sectionneurs, TC/TT, parafoudre, armoire de protection, salle de contrôle-commande, auxiliaires, alternateur), lexique, rangs et examen final |
 | Le poste | Unifilaire cliquable, zones de protection, codes ANSI et nœuds logiques IEC 61850 |
-| Jeu de barres 87BB | P740 : zones, check zone, saturation TC, image des sectionneurs, zone morte du couplage |
+| Jeu de barres 87BB | P740 : simulateur (zones, check zone, saturation TC, image des sectionneurs, zone morte), lecture du graphe Id / Ibias avec exercices, dimensionnement des pentes k1, k2, kCZ et des seuils, rôle de la check zone, zone morte animée pas à pas (couplage et départs), alarme ID>1 et diagnostic, plan d'essai CMC 356 d'une protection déjà réglée |
 | Transformateur 87T | Adaptation des TC, retenue H2/H5, régleur, 64REF, triangle de Duval (DGA) |
 | Lignes 21 · 87L · 25 | Plan R-X et téléaction POTT, 87L et asymétrie du canal, synchronoscope |
 | IEC 61850 et réseau | Modèle de données, trames GOOSE, redondance PRP/RSTP, fichiers SCL |
@@ -49,6 +49,8 @@ Le script met à jour `js/maj.js` (version + historique), `index.html`, `sw.js` 
 | Valise CMC 356 | 13 missions de protection avec Test Universe : module, calcul du point d'essai, essai virtuel, fiche terrain |
 | Essais 61850 | 13 missions IEDScout / StationScout / CMC, lecteur de SCD local et matrice d'essais exportable, chasse aux anomalies GOOSE |
 | Appareils de mesure | 12 appareils (micro-ohmmètre, mégohmmètre, analyseur de disjoncteur, rapportmètre, ohmmètre d'enroulement, spintermètre, DGA, SFRA, analyseur et détecteur SF6, telluromètre, chariot SF6) : schéma de principe, caractéristiques, mode opératoire, critères normatifs, calculateurs |
+
+Les animations (défauts simulés, cycles, maquettes 3D, zone morte…) ont une barre de lecture : pause, ralenti × ½ et × ¼, rejouer. La vitesse choisie est gardée sur l'appareil.
 
 Le lecteur de SCD lit le fichier dans le navigateur de l'appareil : rien n'est envoyé ni publié.
 

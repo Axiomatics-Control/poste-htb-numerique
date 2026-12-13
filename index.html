@@ -79,6 +79,8 @@ main{padding:clamp(20px,3vw,40px) max(3vw,16px) 64px;max-width:1320px;margin:0 a
 .card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
 .board{background:var(--board);color:var(--bink);border-radius:12px;padding:12px;position:relative}
 .board svg text{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+.anim-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.anim-bar .btn{min-height:38px;padding:6px 12px;font-size:15px}.anim-bar .btn[aria-pressed=true]{background:var(--btn);color:var(--btnk);border-color:var(--btn)}.anim-bar .ab-l{font-size:14px;color:var(--mut);margin-left:6px}
+.board .anim-bar .btn.ghost,.hz-b .anim-bar .btn.ghost{color:var(--bink);border-color:#ffffff4d;background:transparent}.board .anim-bar .btn[aria-pressed=true],.hz-b .anim-bar .btn[aria-pressed=true]{background:var(--bink);color:#0e2027;border-color:var(--bink)}.board .anim-bar .ab-l,.hz-b .anim-bar .ab-l{color:var(--bmut)}
 .simgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
 @media(max-width:980px){.simgrid{grid-template-columns:minmax(0,1fr)}}
 .stack16{display:grid;gap:16px}
@@ -152,7 +154,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <span>Poste HTB numérique <small>formation protections, IEC 61850, SCADA et essais</small></span>
     </div>
     <div class="prog" aria-live="polite"><span>Progression <b id="pg-t">0 %</b></span><span class="pbar"><i id="pg-b"></i></span></div>
-    <span class="acts"><button type="button" class="ver" id="ichip" hidden>Installer</button><a class="ver" href="#mises-a-jour" id="chip">v1.7.0</a></span>
+    <span class="acts"><button type="button" class="ver" id="ichip" hidden>Installer</button><a class="ver" href="#mises-a-jour" id="chip">v1.8.0</a></span>
   </div>
   <nav class="tabs" id="tabs" aria-label="Modules"></nav>
 </header>
@@ -167,6 +169,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <script src="js/heros-l.js" defer></script>
 <script src="js/heros.js" defer></script>
 <script src="js/poste.js" defer></script>
+<script src="js/bb-cours.js" defer></script>
 <script src="js/barres.js" defer></script>
 <script src="js/transfo.js" defer></script>
 <script src="js/lignes.js" defer></script>
