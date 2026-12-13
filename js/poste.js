@@ -79,6 +79,7 @@ function svgPoste() {
   h += `<text x="485" y="446" text-anchor="middle" fill="var(--bmut)" font-size="13">départs 90 kV</text>`;
   return h + '</svg>';
 }
+const PV = [['uni', 'Unifilaire et protections'], ['archi', 'Architecture numérique'], ['armoires', 'Armoires par travée'], ['flux', 'Flux de données'], ['donnees', 'Données du système']];
 const ZONES = {
   bb: { c: 'var(--vio)', l: '87BB + check zone', r: () => [[56, 50, 872, 162]] },
   t: { c: 'var(--mv)', l: '87T', r: () => BAYS.filter(b => b.t === 'T').map(b => [b.x - 44, 194, 96, 192]) },
@@ -87,8 +88,23 @@ const ZONES = {
 const M = {
   id: 'poste', tab: 'Le poste', sel: null, zon: { bb: true, t: false, l: false },
   render(el) {
-    el.innerHTML = `<header class="mhead"><h1>Le poste 225/90/33 kV, travée par travée</h1><p>Cliquez sur un appareil du schéma pour savoir à quoi il sert, comment il est protégé et ce qu'on vérifie en essais.</p></header>
-    <div class="board"><div class="scroll" id="po-svg" style="display:flex"><div style="margin:0 auto">${svgPoste()}</div></div>
+    el.innerHTML = `<header class="mhead"><h1>Le poste 225/90/33 kV, travée par travée</h1><p>L'unifilaire et ses protections, puis tout le contrôle-commande numérique : architecture IEC 61850, armoires de chaque travée, flux de données et données du système.</p></header><div class="sub" id="po-tabs"></div><div id="po-view"></div><div class="learn-here"></div>`;
+    this.el = el; this.cl = null;
+    const cur = U.store.get('po.v', 'uni');
+    U.sub(el.querySelector('#po-tabs'), PV, cur, v => this.view(v));
+    this.view(PV.some(x => x[0] === cur) ? cur : 'uni');
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pov]'); if (b) { e.preventDefault(); this.view(b.dataset.pov, true); } });
+  },
+  view(v, scroll) {
+    if (this.cl) { try { this.cl(); } catch (e) { console.error(e); } this.cl = null; }
+    U.store.set('po.v', v);
+    this.el.querySelectorAll('#po-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    const box = this.el.querySelector('#po-view'); box.innerHTML = '';
+    if (v === 'uni' || !window.PCC || !window.PCC[v]) this.uni(box); else this.cl = window.PCC[v](box) || null;
+    if (scroll) this.el.querySelector('#po-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  uni(el) {
+    el.innerHTML = `<div class="board"><div class="scroll" id="po-svg" style="display:flex"><div style="margin:0 auto">${svgPoste()}</div></div>
         <div class="legend"><span><i style="background:var(--hv)"></i>225 kV</span><span><i style="background:var(--mv)"></i>90 kV</span><span><i style="background:var(--lv)"></i>33 kV</span><span>Carré plein : disjoncteur fermé</span><span>Schéma d'exemple, pas le plan réel du poste</span></div></div>
       <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:16px;align-items:start">
         <div class="card"><div class="lbl" style="margin-top:0">Afficher les zones de protection</div>
@@ -96,8 +112,7 @@ const M = {
           <p class="note">Les zones se chevauchent au niveau des TC : aucun point du circuit n'échappe à une protection.</p></div>
         <div class="card" id="po-info" aria-live="polite"></div>
     </div>
-    <div class="learn-here"></div>
-    <section class="card" style="margin-top:28px"><h2 style="font-size:24px;margin-bottom:10px">Qui protège quoi : les codes ANSI du projet</h2>
+    <section class="card" style="margin-top:16px"><h2 style="font-size:24px;margin-bottom:10px">Qui protège quoi : les codes ANSI du projet</h2>
       <div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Fonction</th><th>Relais (exemple du projet)</th><th>Nœud logique IEC 61850</th><th>Son rôle en une phrase</th></tr></thead><tbody>
       ${[['87BB', 'Différentielle de barres', 'P741 + P742', 'PDIF', 'Élimine en quelques dizaines de ms un défaut sur un jeu de barres, sans toucher l\'autre.'],
         ['87CZ', 'Check zone', 'P741', 'PDIF', 'Confirmation globale, indépendante de l\'image des sectionneurs.'],
@@ -130,7 +145,7 @@ const M = {
     if (!this.sel) {
       box.innerHTML = `<h3 style="font-size:20px;margin-bottom:8px">Le poste en un coup d'œil</h3><table><tbody>
       ${[['Tensions', '225 / 90 / 33 kV'], ['Transformateurs', '2 × 200 MVA, une première pour le réseau du pays'], ['Jeux de barres', 'Double, avec couplage'], ['Travées', '9'], ['Technologie', 'GIS, isolation SF6'], ['Protections', 'MiCOM P740/P742, P645, P545, P444'], ['Contrôle-commande', 'SCCN zenon, IEC 61850, réseau PRP/RSTP']].map(([a, b]) => `<tr><th style="width:42%">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
-      <p class="note">Données issues de la présentation publique du projet. Cliquez sur un appareil du schéma.</p>`;
+      <p class="note">Données issues de la présentation publique du projet. Cliquez sur un appareil du schéma.</p><button type="button" class="btn ghost" data-pov="archi">Voir le contrôle-commande numérique</button>`;
       return;
     }
     const q = EQ[this.sel];
@@ -146,11 +161,18 @@ const M = {
     { t: 'Une travée, pièce par pièce', h: `<p>Cliquez sur chaque symbole du schéma, de haut en bas : sectionneurs d'aiguillage, disjoncteur, TC, sectionneur de ligne, sectionneur de terre, TT.</p><p>Retenez la règle d'or : <b>le disjoncteur coupe le courant, le sectionneur isole</b>. Un sectionneur ne s'ouvre jamais en charge, sauf cas particulier du transfert de barres (module Interverrouillages).</p>` },
     { t: 'Les zones de protection', h: `<p>Cochez les trois zones à côté du schéma. Chaque protection différentielle surveille une zone délimitée par des TC.</p><ul><li>Les zones se <b>chevauchent</b> autour des disjoncteurs : pas de trou.</li><li>Un défaut dans la partie commune fait déclencher deux protections : c'est voulu.</li><li>Seul point délicat : entre un disjoncteur et un TC placé d'un seul côté, la <b>zone morte</b>. On la simule dans le module Jeu de barres.</li></ul>` },
     { t: 'Deux protections valent mieux qu\'une', h: `<p>Principe de base en HTB : <b>une seule panne ne doit jamais empêcher l'élimination d'un court-circuit</b>.</p><ul><li>Lignes : différentielle 87L et distance 21, deux principes de mesure différents.</li><li>Deux bobines de déclenchement par disjoncteur, alimentées séparément.</li><li>Si le disjoncteur lui-même refuse de couper : 50BF ouvre les disjoncteurs voisins.</li></ul>` },
-    { t: 'Les niveaux du contrôle-commande', h: `<ul><li><b>Niveau 0</b> : l'appareillage (DJ, sectionneurs, TC, TT).</li><li><b>Niveau 1</b> : la travée (protections MiCOM, unités de contrôle de travée).</li><li><b>Niveau 2</b> : le poste (SCCN zenon, passerelle, horloge GPS).</li><li><b>Niveau 3</b> : les centres de conduite (dispatching).</li></ul><p>Le réseau IEC 61850 relie les niveaux 1 et 2. Les modules suivants descendent dans chaque brique.</p>` }
+    { t: 'Les niveaux du contrôle-commande', h: `<ul><li><b>Niveau 0</b> : l'appareillage (DJ, sectionneurs, TC, TT) et ses armoires locales (LCC).</li><li><b>Niveau 1</b> : la travée (protections MiCOM, unités de contrôle de travée), dans la salle de relayage.</li><li><b>Niveau 2</b> : le poste (SCCN zenon, passerelles, horloge GPS).</li><li><b>Niveau 3</b> : les centres de conduite (dispatching).</li></ul><p>Le bus de station IEC 61850 relie les niveaux 1 et 2, sur deux réseaux redondants A et B.</p><button type="button" class="btn ghost" data-pov="archi">Voir l'architecture du poste</button>` },
+    { t: 'Dans les armoires de chaque travée', h: `<p>Une ligne, c'est deux armoires : protection (<b>+R1</b> : P545, P444, P742, borniers d'essai) et contrôle-commande (<b>+C1</b> : unité de travée, compteur, commutateurs réseau A et B).</p><p class="key">Les deux protections principales ne partagent rien : ni TC, ni alimentation 125 Vcc, ni bobine de déclenchement. Une seule panne ne doit jamais empêcher d'éliminer un défaut.</p><button type="button" class="btn ghost" data-pov="armoires">Ouvrir les armoires</button>` },
+    { t: 'Câble, GOOSE, MMS, IEC 104 : qui sert à quoi', h: `<ul><li><b>Cuivre</b> : TC, TT, positions, commandes et surtout les <b>déclenchements</b>, de chaque protection vers sa bobine.</li><li><b>GOOSE</b> : messages rapides entre IED (verrouillages entre travées, démarrage du réenclencheur, marche en parallèle des régleurs).</li><li><b>MMS</b> : rapports et commandes entre les IED et zenon ou les passerelles.</li><li><b>IEC 60870-5-104</b> : la langue du dispatching, à travers le pare-feu.</li><li><b>SNTP, IRIG-B</b> : l'heure, à la milliseconde.</li></ul><button type="button" class="btn ghost" data-pov="flux">Suivre les messages pas à pas</button>` }
   ],
   quiz: [
     { q: 'Courant nominal côté 225 kV d\'un transformateur de 200 MVA ?', o: ['289 A', '513 A', '889 A', '1 283 A'], a: 1, e: '200 000 / (1,732 × 225) ≈ 513 A. 1 283 A est la valeur côté 90 kV.' },
     { q: 'Pourquoi les zones de protection se chevauchent-elles autour des disjoncteurs ?', o: ['Pour déclencher deux fois plus vite', 'Pour qu\'aucun point du circuit ne soit hors zone', 'Pour économiser des TC', 'Parce que la norme impose deux relais par TC'], a: 1, e: 'Le chevauchement garantit qu\'un défaut est toujours vu par au moins une protection.' },
+    { q: 'Dans ce poste, par où passe l\'ordre de déclenchement de la P545 vers le disjoncteur ?', o: ['Par un GOOSE sur le bus de station', 'Par un câble cuivre vers la bobine 1, sans passer par le réseau', 'Par la passerelle IEC 104', 'Par la P741'], a: 1, e: 'Pas de bus de process ici : chaque protection attaque sa bobine par son propre circuit cuivre, indépendant du réseau.' },
+    { q: 'Une fibre du réseau A est coupée. Que perd-on ?', o: ['Les GOOSE de la travée', 'Rien : chaque trame circule aussi sur le réseau B (PRP)', 'Les rapports vers zenon pendant la reconfiguration', 'La synchronisation horaire'], a: 1, e: 'Avec PRP, chaque IED envoie chaque trame sur A et sur B ; le récepteur garde la première arrivée.' },
+    { q: 'Les deux serveurs zenon sont arrêtés. Le dispatching peut-il encore télécommander le poste ?', o: ['Non, tout passe par zenon', 'Oui : les passerelles IEC 104 sont clientes directes des IED', 'Seulement les disjoncteurs', 'Seulement en lecture'], a: 1, e: 'Les passerelles dialoguent directement en MMS avec les IED, indépendamment du SCADA du poste.' },
+    { q: 'Le commutateur de la LCC d\'une travée est sur Local. Qui peut manœuvrer le disjoncteur ?', o: ['Le dispatching', 'zenon', 'La face avant de la BCU', 'Seulement les boutons de la LCC, avec les verrouillages câblés'], a: 3, e: 'Le niveau le plus proche de l\'appareil l\'emporte : la LCC en Local bloque tous les niveaux supérieurs.' },
+    { q: 'Quelle précision d\'horodatage vise-t-on pour les événements du poste ?', o: ['±1 s', '±1 ms (classe T1)', '±1 µs (classe T5)', 'Aucune, l\'ordre suffit'], a: 1, e: 'La classe T1 de l\'IEC 61850-5 (±1 ms) suffit à reconstituer la séquence des événements, y compris entre postes.' },
     { q: 'Un sectionneur d\'aiguillage peut-il ouvrir un départ en charge ?', o: ['Oui, en GIS c\'est autorisé', 'Non, jamais', 'Non, sauf en transfert de barres couplage fermé (pas de courant coupé)', 'Oui si le SF6 est à pression nominale'], a: 2, e: 'Couplage fermé, les deux barres sont au même potentiel : la manœuvre ne coupe ni n\'établit de courant notable.' }
   ]
 };

@@ -1,11 +1,10 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "date": "13 décembre 2026",
   "notes": [
-    "Pause et ralenti pour les animations : une barre de lecture (pause, × ½, × ¼, rejouer) apparaît sous chaque animation du parcours, des maquettes 3D, du tableau GIS et du synchronisme. La chaîne de protection et le cycle de réenclenchement se suivent enfin à votre rythme.",
-    "Jeu de barres 87BB, nouveaux onglets « Lire le graphe » (la méthode en trois questions, sept cas réels, points déplaçables, exercice noté) et « Pentes et réglages » (à quoi servent k1, k2, kCZ, ID>1 et ID>2, d’où viennent les formules, vérification de vos réglages règle par règle).",
-    "Check zone : pourquoi elle est indispensable, logique zone ET check zone, cinq situations calculées avec et sans elle, et un interrupteur « check zone hors service » dans le simulateur.",
-    "Zone morte rejouée pas à pas (couplage à un ou deux TC, départ avec TC côté ligne ou côté barres) et alarme ID>1 expliquée : anomalies de TC, de rapport ou d’image, temporisation, blocage, méthode de diagnostic.",
-    "Essais à la CMC 356 d’une 87BB déjà réglée : seuils, pentes k2 et kCZ par deux courants en opposition, ID>1, k1 et temporisation, courants secondaires calculés, piège de l’alarme pendant les rampes, saisie et contrôle des mesures."
+    "Le poste, nouvel onglet « Architecture numérique » : tout le contrôle-commande IEC 61850 du poste sur un schéma cliquable (niveaux 0 à 3, bus de station PRP A et B, serveurs zenon, passerelles IEC 104, pare-feu, télécom, horloge GPS), avec des calques pour les fibres 87BB, la 87L et la téléaction, l’heure, les câbles cuivre et chaque message GOOSE.",
+    "« Armoires par travée » : les armoires de protection et de contrôle-commande de chaque travée en face avant (lignes, transformateurs, couplage, barres, services auxiliaires, niveau poste). Pour chaque IED : rôle, fonctions ANSI et IEC 61850, câblage, messages, données remontées au dispatching, essais SAT.",
+    "« Flux de données » : six scénarios animés pas à pas (télécommande du dispatching, défaut de ligne et réenclenchement, défaut de barres, transfert de barre, consigne de tension, perte de l’horloge GPS) avec le contenu de chaque message.",
+    "« Données du système » : inventaire et adresses, ports et redondance, messages GOOSE, clients MMS, points IEC 104, synchronisation horaire, niveaux de commande, alimentations, cybersécurité."
   ]
 }
