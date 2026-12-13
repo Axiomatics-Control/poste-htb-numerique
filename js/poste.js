@@ -13,12 +13,14 @@ const EQ = {
   LIGNE: { n: 'Ligne 225 kV', r: "Relie le poste aux autres postes du réseau. Un défaut sur la ligne doit être éliminé aux deux extrémités, vite, et seulement sur cette ligne.", ln: 'PDIF (87L) · PDIS (21) · PTOC/PSDE (67N) · PSCH (85) · RSYN (25) · RREC (79)', p: '87L (P545) et 21 (P444) : deux principes différents qui se secourent', s: 'Essais bout en bout synchronisés GPS, zones et temps, téléaction avec le poste distant' },
   TR: { n: 'Transformateur 225/90/33 kV · 200 MVA', r: "Abaisse la tension 225 kV vers le 90 kV, avec un niveau 33 kV. C'est l'équipement le plus cher du poste et le plus long à remplacer.", ln: 'PDIF (87T et REF) · PTTR (49) · SIML (Buchholz, gaz dissous)', p: '87T + 64REF (P645), Buchholz, températures, analyse des gaz dissous (DGA)', s: "Adaptation et couplage (Id ≈ 0 en injection traversante), blocage harmoniques, REF, alarmes mécaniques" },
   CPL: { n: 'Travée de couplage', r: "Relie JDB1 et JDB2 par un disjoncteur. Fermé, il met les deux jeux de barres au même potentiel : on peut alors transférer un départ d'un jeu de barres à l'autre sans coupure.", ln: 'XCBR · XSWI · CSWI · CILO', p: "87BB : son TC sépare la zone JDB1 de la zone JDB2 (attention à la zone morte entre DJ et TC)", s: 'Zone morte, 50BF du couplage, interverrouillages de transfert' },
+  TR30: { n: 'Transformateurs 225/30 kV (TR3, TR4)', r: "Ils abaissent le 225 kV en 30 kV pour le tableau GIS 30 kV, chacun sur une arrivée (A1, A2). La différentielle 87T compare le courant 225 kV à celui de l'arrivée 30 kV : d'après le dossier, le TC de l'arrivée réserve un noyau à cette différentielle, et le DJ 30 kV est déclenché et fermé depuis l'armoire 225 kV du transformateur, par des fils.", ln: 'PDIF (87T) · PTTR (49) · ATCC / YLTC (régleur)', p: '87T, REF, Buchholz, secours, et côté 30 kV les protections de l\'arrivée', s: 'Différentielle avec les TC 225 kV et le noyau dédié de l\'arrivée, déclenchement du DJ 30 kV par les fils venant de l\'armoire 225 kV' },
+  H30: { n: 'Tableau GIS 30 kV (12 cellules)', r: "Double barre 30 kV : deux arrivées (A1 de TR3, A2 de TR4), six départs, deux transformateurs auxiliaires qui alimentent les services auxiliaires du poste, un couplage et une cellule TT. Chaque cellule a son IED de protection et commande dans son caisson basse tension. Données du dossier conforme à exécution, anonymisé.", ln: 'PTOC · RREC · RSYN · CSWI · XCBR · XSWI · MMXU', p: '50/51, 50N/51N, 67/67N, 79, 50LBB par verrouillage inverse câblé', s: 'Verrouillages des sectionneurs trois positions, chaîne de blocage 50LBB, circuits de déclenchement, point à point SCADA. <a href="#tableau-hta">Onglet Tableau GIS 36 kV</a> · <a href="#" data-pov="armoires" data-cab="H30">ses IED</a>' },
   M: { n: 'Travée mesure de barres', r: "TT raccordés à chaque jeu de barres : tension de barres pour la mesure, le synchronisme (25) et la référence des protections.", ln: 'TVTR · MMXU', p: '25, mesures, présence tension', s: "Sélection de la tension de barres selon l'aiguillage" }
 };
 const BAYS = [
   { id: 'L1', x: 110, t: 'L', b: 1 }, { id: 'L2', x: 195, t: 'L', b: 2 }, { id: 'L3', x: 280, t: 'L', b: 1 },
   { id: 'TR1', x: 375, t: 'T', b: 1 }, { id: 'CPL', x: 475, t: 'C' }, { id: 'TR2', x: 585, t: 'T', b: 2 },
-  { id: 'L4', x: 680, t: 'L', b: 2 }, { id: 'M1', x: 770, t: 'M', b: 1 }, { id: 'M2', x: 850, t: 'M', b: 2 }
+  { id: 'L4', x: 680, t: 'L', b: 2 }, { id: 'TR3', x: 775, t: 'T3', b: 1 }, { id: 'TR4', x: 875, t: 'T3', b: 2 }, { id: 'M1', x: 965, t: 'M', b: 1 }, { id: 'M2', x: 1040, t: 'M', b: 2 }
 ];
 const HV = 'var(--hv)', MV = 'var(--mv)', LV = 'var(--lv)';
 const ln = (x1, y1, x2, y2, c = HV, w = 2.4) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
@@ -40,13 +42,13 @@ function bayFork(x, b) {
   return h;
 }
 function svgPoste() {
-  let h = `<svg width="940" height="448" viewBox="0 0 940 448" role="img" aria-label="Schéma unifilaire d'exemple du poste 225/90/33 kV">`;
+  let h = `<svg width="1100" height="456" viewBox="0 0 1100 456" role="img" aria-label="Schéma unifilaire d'exemple du poste 225/90/30 kV">`;
   h += `<g id="zones"></g>`;
-  h += hit('JDB', 'Jeux de barres', 60, B1 - 8, 866, 16, ln(64, B1, 922, B1, HV, 5)) + hit('JDB', 'Jeux de barres', 60, B2 - 8, 866, 16, ln(64, B2, 922, B2, HV, 5));
-  h += txt(8, B1 + 5, 'JDB1', 'start') + txt(8, B2 + 5, 'JDB2', 'start') + txt(922, 36, '225 kV · GIS', 'end', 'var(--bmut)', 500);
+  h += hit('JDB', 'Jeux de barres', 60, B1 - 8, 1026, 16, ln(64, B1, 1082, B1, HV, 5)) + hit('JDB', 'Jeux de barres', 60, B2 - 8, 1026, 16, ln(64, B2, 1082, B2, HV, 5));
+  h += txt(8, B1 + 5, 'JDB1', 'start') + txt(8, B2 + 5, 'JDB2', 'start') + txt(1082, 36, '225 kV · GIS', 'end', 'var(--bmut)', 500);
   BAYS.forEach(B => {
     const x = B.x;
-    if (B.t === 'L' || B.t === 'T') {
+    if (B.t === 'L' || B.t === 'T' || B.t === 'T3') {
       h += bayFork(x, B.b);
       h += ln(x, 150, x, 166) + hit('DJ', 'Disjoncteur ' + B.id, x - 12, 160, 24, 26, cb(x, 173, true)) + ln(x, 180, x, 197);
       h += hit('TC', 'TC ' + B.id, x - 11, 194, 22, 20, ct(x, 203)) + ln(x, 209, x, 222);
@@ -55,6 +57,10 @@ function svgPoste() {
         h += ln(x, 258, x + 16, 258) + hit('ST', 'Sectionneur de terre ' + B.id, x + 6, 250, 22, 40, sw(x + 16, 262, 276, false, 'var(--bmut)') + ln(x + 16, 258, x + 16, 262, 'var(--bmut)', 2) + earth(x + 16, 280));
         h += ln(x - 14, 282, x, 282) + hit('TT', 'TT ligne ' + B.id, x - 30, 270, 18, 26, vt(x - 20, 282));
         h += hit('LIGNE', 'Ligne ' + B.id, x - 14, 290, 28, 40, `<path d="M${x - 7},${292}L${x + 7},${292}L${x},${306}Z" fill="${HV}"/>` + txt(x, 324, B.id));
+      } else if (B.t === 'T3') {
+        const a = B.id === 'TR3' ? 'A1' : 'A2', yb = B.id === 'TR3' ? 392 : 406;
+        h += ln(x, 222, x, 288) + hit('TR30', 'Transformateur 225/30 kV ' + B.id, x - 16, 284, 40, 50, `<circle cx="${x}" cy="300" r="12" fill="none" stroke="${HV}" stroke-width="2.2"/><circle cx="${x}" cy="318" r="12" fill="none" stroke="${LV}" stroke-width="2.2"/>`) + txt(x - 18, 304, B.id, 'end');
+        h += ln(x, 330, x, 346, LV) + hit('H30', 'Arrivée ' + a + ' du tableau 30 kV', x - 12, 340, 24, 26, cb(x, 353, true, LV)) + ln(x, 360, x, yb, LV) + `<circle cx="${x}" cy="${yb}" r="3.5" fill="${LV}"/>` + `<text x="${x + 10}" y="357" fill="var(--lv)" font-size="12" font-weight="600">${a}</text>`;
       } else {
         h += ln(x, 222, x, 288);
         h += hit('TR', 'Transformateur ' + B.id, x - 16, 284, 58, 50, `<circle cx="${x}" cy="300" r="12" fill="none" stroke="${HV}" stroke-width="2.2"/><circle cx="${x}" cy="318" r="12" fill="none" stroke="${MV}" stroke-width="2.2"/><circle cx="${x + 17}" cy="309" r="8" fill="none" stroke="${LV}" stroke-width="2"/>`);
@@ -77,12 +83,15 @@ function svgPoste() {
   h += ln(328, 400, 640, 400, MV, 5) + txt(322, 405, '90 kV', 'end', 'var(--mv)');
   [450, 485, 520].forEach(x => { h += ln(x, 400, x, 420, MV) + `<path d="M${x - 6},420L${x + 6},420L${x},432Z" fill="${MV}"/>`; });
   h += `<text x="485" y="446" text-anchor="middle" fill="var(--bmut)" font-size="13">départs 90 kV</text>`;
+  let t3 = ln(728, 392, 1082, 392, LV, 4) + ln(728, 406, 1082, 406, LV, 4) + `<text x="722" y="396" text-anchor="end" fill="var(--lv)" font-size="13" font-weight="600">30 kV</text>`;
+  [742, 806, 838, 912, 944, 976, 1010, 1046].forEach((x, i) => { t3 += ln(x, i % 2 ? 406 : 392, x, 428, LV, 2) + `<path d="M${x - 5},428L${x + 5},428L${x},438Z" fill="${LV}"/>`; });
+  h += hit('H30', 'Tableau GIS 30 kV', 724, 384, 362, 70, t3 + `<text x="905" y="452" text-anchor="middle" fill="var(--bmut)" font-size="13">tableau GIS 30 kV : 12 cellules (6 départs, 2 TA, couplage, TT)</text>`);
   return h + '</svg>';
 }
 const PV = [['uni', 'Unifilaire et protections'], ['archi', 'Architecture numérique'], ['armoires', 'Armoires par travée'], ['flux', 'Flux de données'], ['donnees', 'Données du système']];
 const ZONES = {
-  bb: { c: 'var(--vio)', l: '87BB + check zone', r: () => [[56, 50, 872, 162]] },
-  t: { c: 'var(--mv)', l: '87T', r: () => BAYS.filter(b => b.t === 'T').map(b => [b.x - 44, 194, 96, 192]) },
+  bb: { c: 'var(--vio)', l: '87BB + check zone', r: () => [[56, 50, 1034, 162]] },
+  t: { c: 'var(--mv)', l: '87T', r: () => BAYS.filter(b => b.t === 'T' || b.t === 'T3').map(b => [b.x - 44, 194, b.t === 'T3' ? 78 : 96, b.t === 'T3' ? 176 : 192]) },
   l: { c: 'var(--lv)', l: '87L / 21', r: () => BAYS.filter(b => b.t === 'L').map(b => [b.x - 32, 194, 64, 118]) }
 };
 const M = {
@@ -93,7 +102,7 @@ const M = {
     const cur = U.store.get('po.v', 'uni');
     U.sub(el.querySelector('#po-tabs'), PV, cur, v => this.view(v));
     this.view(PV.some(x => x[0] === cur) ? cur : 'uni');
-    el.addEventListener('click', e => { const b = e.target.closest('[data-pov]'); if (b) { e.preventDefault(); this.view(b.dataset.pov, true); } });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pov]'); if (b) { e.preventDefault(); if (b.dataset.cab) U.store.set('cc.cab', b.dataset.cab); this.view(b.dataset.pov, true); } });
   },
   view(v, scroll) {
     if (this.cl) { try { this.cl(); } catch (e) { console.error(e); } this.cl = null; }
@@ -126,7 +135,9 @@ const M = {
         ['25', 'Contrôle de synchronisme', 'P545 ou unité de travée', 'RSYN', 'N\'autorise la fermeture que si U, f et φ concordent.'],
         ['79', 'Réenclencheur', 'P545 / P444', 'RREC', 'Referme après un défaut fugitif (coup de foudre, contournement).'],
         ['63', 'Buchholz', 'Transformateur', 'SIML', 'Gaz ou mouvement d\'huile : défaut interne lent ou violent.'],
-        ['49', 'Image thermique', 'P645', 'PTTR', 'Surcharge prolongée.']].map(r => `<tr>${r.map((c, k) => `<td data-l="${['Code', 'Fonction', 'Relais', 'Nœud logique', 'Rôle'][k]}">${k === 0 ? `<span class="tag">${c}</span>` : c}</td>`).join('')}</tr>`).join('')}
+        ['49', 'Image thermique', 'P645', 'PTTR', 'Surcharge prolongée.'],
+        ['50/51 · 50N/51N', 'Maximum de courant phase et terre', 'IED de cellule 30 kV', 'PTOC', 'Protection des départs, arrivées et transformateurs auxiliaires du tableau 30 kV.'],
+        ['50LBB', 'Protection de barres par verrouillage inverse', 'IED de cellule 30 kV + relais de blocage', 'PTOC + logique', 'Une arrivée qui voit un défaut sans blocage des départs en déduit qu\'il est sur la barre et déclenche vite.']].map(r => `<tr>${r.map((c, k) => `<td data-l="${['Code', 'Fonction', 'Relais', 'Nœud logique', 'Rôle'][k]}">${k === 0 ? `<span class="tag">${c}</span>` : c}</td>`).join('')}</tr>`).join('')}
       </tbody></table></div></section>`;
     this.zones(el); this.info(el);
     Object.keys(ZONES).forEach(k => el.querySelector('#po-z-' + k).addEventListener('change', e => { this.zon[k] = e.target.checked; this.zones(el); }));
@@ -144,8 +155,8 @@ const M = {
     const box = el.querySelector('#po-info');
     if (!this.sel) {
       box.innerHTML = `<h3 style="font-size:20px;margin-bottom:8px">Le poste en un coup d'œil</h3><table><tbody>
-      ${[['Tensions', '225 / 90 / 33 kV'], ['Transformateurs', '2 × 200 MVA, une première pour le réseau du pays'], ['Jeux de barres', 'Double, avec couplage'], ['Travées', '9'], ['Technologie', 'GIS, isolation SF6'], ['Protections', 'MiCOM P740/P742, P645, P545, P444'], ['Contrôle-commande', 'SCCN zenon, IEC 61850, réseau PRP/RSTP']].map(([a, b]) => `<tr><th style="width:42%">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
-      <p class="note">Données issues de la présentation publique du projet. Cliquez sur un appareil du schéma.</p><button type="button" class="btn ghost" data-pov="archi">Voir le contrôle-commande numérique</button>`;
+      ${[['Tensions', '225 / 90 / 30 kV (tertiaire 33 kV)'], ['Transformateurs', '2 × 200 MVA 225/90/33 kV, une première pour le réseau du pays ; 2 × 225/30 kV vers le tableau 30 kV'], ['Jeux de barres', 'Double, avec couplage (225 kV et 30 kV)'], ['Travées', '11 en 225 kV ; tableau 30 kV de 12 cellules'], ['Technologie', 'GIS, isolation SF6'], ['Protections', 'MiCOM P740/P742, P645, P545, P444'], ['Contrôle-commande', 'SCCN zenon, IEC 61850, réseau PRP/RSTP']].map(([a, b]) => `<tr><th style="width:42%">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
+      <p class="note">Partie 225 kV : présentation publique du projet. Tableau 30 kV et ses transformateurs : dossier conforme à exécution, anonymisé. Cliquez sur un appareil du schéma.</p><button type="button" class="btn ghost" data-pov="archi">Voir le contrôle-commande numérique</button>`;
       return;
     }
     const q = EQ[this.sel];
@@ -155,7 +166,7 @@ const M = {
     box.querySelector('#po-back').onclick = () => { this.sel = null; this.info(el); el.querySelectorAll('.eq').forEach(x => x.style.opacity = 1); };
   },
   steps: [
-    { t: 'Le terrain', h: `<p>Un poste HTB est un carrefour : l'énergie arrive par des lignes 225 kV, des transformateurs l'abaissent en 90 kV, puis elle repart vers le réseau.</p><p>Premier réflexe de bureau d'études : calculer le courant nominal de chaque côté du transformateur.</p><div class="calc">I<sub>n</sub> = S / (√3 × U)<br>Côté 225 kV : 200 000 kVA / (1,732 × 225 kV) = <b>513 A</b><br>Côté 90 kV : 200 000 kVA / (1,732 × 90 kV) = <b>1 283 A</b></div><p class="key">Retenez ces deux nombres : ils reviennent dans le choix des TC et dans tous les réglages.</p>` },
+    { t: 'Le terrain', h: `<p>Un poste HTB est un carrefour : l'énergie arrive par des lignes 225 kV, des transformateurs l'abaissent en 90 kV, puis elle repart vers le réseau. Ici, deux autres transformateurs alimentent aussi un tableau GIS 30 kV de distribution.</p><p>Premier réflexe de bureau d'études : calculer le courant nominal de chaque côté du transformateur.</p><div class="calc">I<sub>n</sub> = S / (√3 × U)<br>Côté 225 kV : 200 000 kVA / (1,732 × 225 kV) = <b>513 A</b><br>Côté 90 kV : 200 000 kVA / (1,732 × 90 kV) = <b>1 283 A</b></div><p class="key">Retenez ces deux nombres : ils reviennent dans le choix des TC et dans tous les réglages.</p>` },
     { t: 'Le GIS, un poste sous enveloppe', h: `<p>Dans un poste GIS (<i>Gas Insulated Switchgear</i>), barres, disjoncteurs et sectionneurs sont enfermés dans des tubes métalliques remplis de SF6, un gaz très isolant.</p><ul><li>Bien plus compact qu'un poste aérien.</li><li>Insensible au sel et à la poussière : un vrai atout en bord de mer.</li><li>En contrepartie : la densité de SF6 est surveillée en permanence (alarme, puis verrouillage des manœuvres).</li></ul><p>Norme de l'appareillage : IEC 62271 (partie 203 pour le GIS).</p>` },
     { t: 'Le double jeu de barres', h: `<p>Chaque travée peut se raccorder sur JDB1 ou sur JDB2 grâce à deux sectionneurs d'aiguillage. Le couplage relie les deux barres par un disjoncteur.</p><ul><li><b>Exploitation</b> : on répartit lignes et transformateurs sur les deux barres.</li><li><b>Maintenance</b> : on vide une barre pour la consigner, le poste continue de fonctionner.</li><li><b>Sécurité réseau</b> : un défaut sur une barre ne fait perdre que la moitié des départs.</li></ul><p class="key">Conséquence : la protection de barres doit savoir à tout moment quel départ est sur quelle barre.</p>` },
     { t: 'Une travée, pièce par pièce', h: `<p>Cliquez sur chaque symbole du schéma, de haut en bas : sectionneurs d'aiguillage, disjoncteur, TC, sectionneur de ligne, sectionneur de terre, TT.</p><p>Retenez la règle d'or : <b>le disjoncteur coupe le courant, le sectionneur isole</b>. Un sectionneur ne s'ouvre jamais en charge, sauf cas particulier du transfert de barres (module Interverrouillages).</p>` },

@@ -1,10 +1,9 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "date": "13 décembre 2026",
   "notes": [
-    "Le poste, nouvel onglet « Architecture numérique » : tout le contrôle-commande IEC 61850 du poste sur un schéma cliquable (niveaux 0 à 3, bus de station PRP A et B, serveurs zenon, passerelles IEC 104, pare-feu, télécom, horloge GPS), avec des calques pour les fibres 87BB, la 87L et la téléaction, l’heure, les câbles cuivre et chaque message GOOSE.",
-    "« Armoires par travée » : les armoires de protection et de contrôle-commande de chaque travée en face avant (lignes, transformateurs, couplage, barres, services auxiliaires, niveau poste). Pour chaque IED : rôle, fonctions ANSI et IEC 61850, câblage, messages, données remontées au dispatching, essais SAT.",
-    "« Flux de données » : six scénarios animés pas à pas (télécommande du dispatching, défaut de ligne et réenclenchement, défaut de barres, transfert de barre, consigne de tension, perte de l’horloge GPS) avec le contenu de chaque message.",
-    "« Données du système » : inventaire et adresses, ports et redondance, messages GOOSE, clients MMS, points IEC 104, synchronisation horaire, niveaux de commande, alimentations, cybersécurité."
+    "Le poste s’agrandit d’après ton dossier conforme à exécution (anonymisé) : deux transformateurs 225/30 kV (TR3, TR4) et le tableau GIS 30 kV de 12 cellules apparaissent sur l’unifilaire, avec leur fiche.",
+    "Architecture numérique : nouvelle bande « Tableau 30 kV » avec l’IED de chaque cellule (deux pour les TT), son unique port réseau relié aux réseaux A et B par une RedBox, le verrouillage inverse 50LBB câblé et les liaisons avec les armoires 225 kV de TR3 et TR4 (noyau de TC pour la 87T, déclenchement et fermeture du DJ 30 kV).",
+    "Armoires : faces avant des caissons basse tension des cellules (IED, commutateurs, voyants, mesures) et des armoires de TR3 et TR4. Deux nouveaux scénarios animés : défaut sur un départ 30 kV avec blocage, défaut interne dans TR3. Données : ce que dit le dossier, cellule par cellule."
   ]
 }
